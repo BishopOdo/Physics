@@ -1,0 +1,30 @@
+[
+  {
+    "id": "scalars-and-vectors",
+    "topic": "Mechanics",
+    "title": "Scalars, Vectors & Resolution",
+    "description": "Distance vs. displacement, right-angle vector addition, scale drawing with virtual ruler/protractor, and resolving components on inclined planes.",
+    "file": "sims/scalars_and_vectors_lab.html"
+  },
+  {
+    "id": "standing-waves",
+    "topic": "Waves",
+    "title": "Stationary Waves on a String",
+    "description": "Visualise harmonics, nodes, antinodes, and phase relationships for stationary waves.",
+    "file": "sims/standing-waves.html"
+  },
+  {
+    "id": "kundts-tube",
+    "topic": "Waves",
+    "title": "Kundt's Tube & Longitudinal Waves",
+    "description": "Explore longitudinal pressure and displacement nodes inside a resonant air column.",
+    "file": "sims/kundts-tube.html"
+  },
+  {
+    "id": "shm-resonance",
+    "topic": "Mechanics & Oscillations",
+    "title": "Simple Harmonic Motion & Resonance",
+    "description": "Investigate phase difference, damping, and resonance curves in oscillating systems.",
+    "file": "sims/shm-resonance.html"
+  }
+]
