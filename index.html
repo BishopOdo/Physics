@@ -356,6 +356,14 @@
       });
     }
 
+    function loadFrameWithoutHistory(url) {
+      if (simFrame.contentWindow) {
+        simFrame.contentWindow.location.replace(url);
+      } else {
+        simFrame.src = url;
+      }
+    }
+
     function openSim(id, pushHistory = false) {
       const sim = allSims.find(s => s.id === id);
       if (!sim) {
@@ -370,9 +378,9 @@
       }
 
       document.title = `${sim.title} — A-Level Physics`;
-      simFrame.src = sim.file;
       menuView.style.display = "none";
       playerView.style.display = "block";
+      loadFrameWithoutHistory(sim.file);
     }
 
     function closeSim(pushHistory = true) {
@@ -387,7 +395,7 @@
       }
 
       document.title = "A-Level Physics Simulations";
-      simFrame.src = "about:blank";
+      loadFrameWithoutHistory("about:blank");
       playerView.style.display = "none";
       menuView.style.display = "block";
     }
@@ -407,7 +415,13 @@
       renderCards();
     });
 
-    backBtn.addEventListener("click", () => closeSim(true));
+    backBtn.addEventListener("click", () => {
+      if (window.history.state && window.history.state.sim) {
+        window.history.back();
+      } else {
+        closeSim(true);
+      }
+    });
 
     fullscreenBtn.addEventListener("click", () => {
       if (!document.fullscreenElement) {
