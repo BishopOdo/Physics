@@ -3,36 +3,42 @@
     "id": "scalars-and-vectors",
     "topic": "Mechanics",
     "title": "Scalars, Vectors & Resolution",
-    "description": "Distance vs. displacement, right-angle vector addition, scale drawing with virtual ruler/protractor, and resolving components on inclined planes.",
+    "description": "Explore distance vs. displacement, right-angle vector addition, scale drawing with a virtual ruler and protractor, and resolving components on inclined planes.",
     "file": "sims/scalars_and_vectors_lab.html"
   },
   {
-    "id": "stationary-waves",
+    "id": "shm-circular-motion",
+    "topic": "Mechanics & Oscillations",
+    "title": "SHM & Circular Motion",
+    "description": "Visualise the connection between uniform circular motion and simple harmonic motion, including phase relationships, displacement, velocity, and acceleration.",
+    "file": "sims/shm and circular motion.html"
+  },
+  {
+    "id": "formation-stationary-waves",
     "topic": "Waves",
-    "title": "Stationary Waves on a String",
-    "description": "Visualise harmonics, nodes, antinodes, and phase relationships for stationary waves.",
+    "title": "Formation of Stationary Waves",
+    "description": "Observe the superposition of two progressive waves travelling in opposite directions to form nodes and antinodes.",
     "file": "sims/Formation of stationary waves.html"
+  },
+  {
+    "id": "harmonics-stationary-waves",
+    "topic": "Waves",
+    "title": "Harmonics in Stationary Waves",
+    "description": "Compare the fundamental frequency and higher harmonic modes on a vibrating string, exploring wavelength and frequency relationships.",
+    "file": "sims/harmonics in stationary waves.html"
+  },
+  {
+    "id": "resonance-stationary-waves",
+    "topic": "Waves",
+    "title": "Resonance in Stationary Waves",
+    "description": "Investigate how driving frequencies match natural frequencies to produce maximum amplitude resonance in stationary wave systems.",
+    "file": "sims/resonance in stationary waves.html"
   },
   {
     "id": "kundts-tube",
     "topic": "Waves",
-    "title": "Kundt's Tube & Longitudinal Waves",
-    "description": "Explore longitudinal pressure and displacement nodes inside a resonant air column.",
+    "title": "Longitudinal Stationary Waves (Kundt's Tube)",
+    "description": "Examine longitudinal particle displacement and pressure nodes inside a resonant air column.",
     "file": "sims/Longitudinal stationary waves (Kundt's Tube).html"
-  },
-  {
-    "id": "shm-resonance",
-    "topic": "Mechanics & Oscillations",
-    "title": "Simple Harmonic Motion & Resonance",
-    "description": "Investigate phase difference, damping, and resonance curves in oscillating systems.",
-    "file": "sims/shm-resonance.html"
-  },
-  {
-    "id": "harmonics",
-    "topic": "Waves",
-    "title": "Harmonics in stationary waves",
-    "description": "Investigate harmonics in stationary waves.",
-    "file": "sims/harmonics in stationary waves.html"
   }
-  
 ]
