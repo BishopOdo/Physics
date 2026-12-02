@@ -7,11 +7,11 @@
     "file": "sims/scalars_and_vectors_lab.html"
   },
   {
-    "id": "standing-waves",
+    "id": "stationary-waves",
     "topic": "Waves",
     "title": "Stationary Waves on a String",
     "description": "Visualise harmonics, nodes, antinodes, and phase relationships for stationary waves.",
-    "file": "sims/standing-waves.html"
+    "file": "sims/Formation of stationary waves.html"
   },
   {
     "id": "kundts-tube",
