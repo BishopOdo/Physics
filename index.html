@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Level Physics Simulations</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* --- MENU VIEW --- */
+    #menu-view {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 260px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .topic-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 0.85rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    /* --- FULLSCREEN SIM VIEW --- */
+    #player-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      z-index: 100;
+    }
+
+    #sim-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .floating-controls {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 200;
+      display: flex;
+      gap: 0.5rem;
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+
+    .floating-controls:hover {
+      opacity: 1;
+    }
+
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAUNCHER MENU -->
+  <div id="menu-view">
+    <header>
+      <div>
+        <h1>A-Level Physics Interactive Demos</h1>
+        <p class="subtitle">Select a simulation below to launch full-screen classroom view</p>
+      </div>
+      <input
+        type="search"
+        id="search-input"
+        class="search-box"
+        placeholder="Search topics or demos..."
+        aria-label="Search simulations"
+      />
+    </header>
+
+    <div id="filter-bar" class="filter-bar"></div>
+    <main id="sim-grid" class="grid"></main>
+  </div>
+
+  <!-- FULLSCREEN SIMULATION PLAYER -->
+  <div id="player-view">
+    <div class="floating-controls">
+      <button id="back-btn" class="pill-btn" title="Return to simulation menu">
+        ← Menu
+      </button>
+      <button id="fullscreen-btn" class="pill-btn" title="Toggle browser fullscreen">
+        ⛶ Fullscreen
+      </button>
+    </div>
+    <iframe id="sim-frame" title="Physics Simulation"></iframe>
+  </div>
+
+  <script>
+    const menuView = document.getElementById("menu-view");
+    const playerView = document.getElementById("player-view");
+    const simFrame = document.getElementById("sim-frame");
+    const simGrid = document.getElementById("sim-grid");
+    const filterBar = document.getElementById("filter-bar");
+    const searchInput = document.getElementById("search-input");
+    const backBtn = document.getElementById("back-btn");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+    let allSims = [];
+    let activeTopic = "All";
+    let searchQuery = "";
+
+    async function init() {
+      try {
+        const response = await fetch("sims.json");
+        if (!response.ok) throw new Error("Could not load sims.json");
+        allSims = await response.json();
+      } catch (err) {
+        simGrid.innerHTML = `<div class="empty-state">Error loading <code>sims.json</code>. Ensure it is in the root folder and valid JSON.</div>`;
+        return;
+      }
+
+      renderFilters();
+      renderCards();
+      handleUrlRouting();
+    }
+
+    function renderFilters() {
+      const topics = ["All", ...new Set(allSims.map(s => s.topic))];
+      filterBar.innerHTML = topics.map(topic => `
+        <button
+          class="filter-btn ${topic === activeTopic ? "active" : ""}"
+          data-topic="${topic}"
+        >${topic}</button>
+      `).join("");
+
+      filterBar.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTopic = btn.dataset.topic;
+          renderFilters();
+          renderCards();
+        });
+      });
+    }
+
+    function renderCards() {
+      const filtered = allSims.filter(sim => {
+        const matchesTopic = activeTopic === "All" || sim.topic === activeTopic;
+        const q = searchQuery.toLowerCase();
+        const matchesSearch =
+          sim.title.toLowerCase().includes(q) ||
+          sim.description.toLowerCase().includes(q) ||
+          sim.topic.toLowerCase().includes(q);
+        return matchesTopic && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        simGrid.innerHTML = `<div class="empty-state">No simulations match your filter.</div>`;
+        return;
+      }
+
+      simGrid.innerHTML = filtered.map(sim => `
+        <a class="card" href="?sim=${encodeURIComponent(sim.id)}" data-id="${sim.id}">
+          <div>
+            <span class="topic-badge">${sim.topic}</span>
+            <h2>${sim.title}</h2>
+            <p>${sim.description}</p>
+          </div>
+          <div class="card-footer">
+            <span>Launch Simulation</span>
+            <span>→</span>
+          </div>
+        </a>
+      `).join("");
+
+      simGrid.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          e.preventDefault();
+          openSim(card.dataset.id, true);
+        });
+      });
+    }
+
+    function openSim(id, pushHistory = false) {
+      const sim = allSims.find(s => s.id === id);
+      if (!sim) {
+        closeSim(false);
+        return;
+      }
+
+      if (pushHistory) {
+        const url = new URL(window.location);
+        url.searchParams.set("sim", sim.id);
+        window.history.pushState({ sim: sim.id }, "", url);
+      }
+
+      document.title = `${sim.title} — A-Level Physics`;
+      simFrame.src = sim.file;
+      menuView.style.display = "none";
+      playerView.style.display = "block";
+    }
+
+    function closeSim(pushHistory = true) {
+      if (pushHistory) {
+        const url = new URL(window.location);
+        url.searchParams.delete("sim");
+        window.history.pushState({}, "", url);
+      }
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      document.title = "A-Level Physics Simulations";
+      simFrame.src = "about:blank";
+      playerView.style.display = "none";
+      menuView.style.display = "block";
+    }
+
+    function handleUrlRouting() {
+      const params = new URLSearchParams(window.location.search);
+      const simId = params.get("sim");
+      if (simId) {
+        openSim(simId, false);
+      } else {
+        closeSim(false);
+      }
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+
+    backBtn.addEventListener("click", () => closeSim(true));
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    window.addEventListener("popstate", handleUrlRouting);
+
+    init();
+  </script>
+</body>
+</html>
