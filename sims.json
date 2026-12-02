@@ -26,5 +26,13 @@
     "title": "Simple Harmonic Motion & Resonance",
     "description": "Investigate phase difference, damping, and resonance curves in oscillating systems.",
     "file": "sims/shm-resonance.html"
+  },
+  {
+    "id": "harmonics",
+    "topic": "Waves",
+    "title": "Harmonics in stationary waves",
+    "description": "Investigate harmonics in stationary waves.",
+    "file": "sims/harmonics in stationary waves.html"
   }
+  
 ]
