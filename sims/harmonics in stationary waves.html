@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>A-Level Stationary Wave Harmonic Explorer</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #0f172a;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2 { margin: 0 0 6px 0; }
+    p { margin-top: 0; color: #94a3b8; font-size: 14px; }
+    canvas {
+      background: #1e293b;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .panel {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+    button.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+    }
+    .toggle-label {
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .stats {
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Stationary Wave: Harmonics & Particle Motion</h2>
+  <p>Observe phase relationships across nodes and particle velocity vectors.</p>
+
+  <canvas id="harmonicCanvas" width="820" height="340"></canvas>
+
+  <div class="stats" id="stats">Harmonic: n = 1 | Nodes: 2 | Antinodes: 1 | Wavelength: λ = 2L</div>
+
+  <div class="panel">
+    <span>Select Mode:</span>
+    <button class="mode-btn active" onclick="setHarmonic(1)">n = 1 (Fund.)</button>
+    <button class="mode-btn" onclick="setHarmonic(2)">n = 2</button>
+    <button class="mode-btn" onclick="setHarmonic(3)">n = 3</button>
+    <button class="mode-btn" onclick="setHarmonic(4)">n = 4</button>
+    <button class="mode-btn" onclick="setHarmonic(5)">n = 5</button>
+  </div>
+
+  <div class="panel">
+    <button id="pauseBtn" onclick="togglePlay()">Pause</button>
+    <label class="toggle-label">
+      <input type="checkbox" id="showBeads" checked> Show Discrete Particles
+    </label>
+    <label class="toggle-label">
+      <input type="checkbox" id="showVelocities" checked> Velocity Vectors
+    </label>
+    <label class="toggle-label">
+      <input type="checkbox" id="envelopeCheck" checked> Show Envelope
+    </label>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('harmonicCanvas');
+    const ctx = canvas.getContext('2d');
+    const stats = document.getElementById('stats');
+    const showBeads = document.getElementById('showBeads');
+    const showVel = document.getElementById('showVelocities');
+    const showEnv = document.getElementById('envelopeCheck');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    let n = 1;
+    let t = 0;
+    let isPlaying = true;
+
+    const L = 720;
+    const startX = 50;
+    const centerY = 170;
+    const maxA = 80;
+    const omega = 2.5;
+
+    function setHarmonic(mode) {
+      n = mode;
+      document.querySelectorAll('.mode-btn').forEach((b, i) => {
+        b.classList.toggle('active', i + 1 === mode);
+      });
+      const nodes = n + 1;
+      const antinodes = n;
+      const lambdaStr = n === 1 ? '2L' : n === 2 ? 'L' : `(2/${n})L`;
+      stats.textContent = `Harmonic: n = ${n} | Nodes: ${nodes} | Antinodes: ${antinodes} | Wavelength: λ = ${lambdaStr}`;
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      pauseBtn.textContent = isPlaying ? "Pause" : "Play";
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw fixed supports
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(startX - 8, centerY - 100, 8, 200);
+      ctx.fillRect(startX + L, centerY - 100, 8, 200);
+
+      // Equilibrium dashed line
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(startX, centerY);
+      ctx.lineTo(startX + L, centerY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const k = (n * Math.PI) / L;
+      const cosWt = Math.cos(omega * t);
+      const sinWt = Math.sin(omega * t);
+
+      // Envelope traces
+      if (showEnv.checked) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= L; x += 2) {
+          const envY = centerY - maxA * Math.sin(k * x);
+          if (x === 0) ctx.moveTo(startX + x, envY);
+          else ctx.lineTo(startX + x, envY);
+        }
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (let x = 0; x <= L; x += 2) {
+          const envY = centerY + maxA * Math.sin(k * x);
+          if (x === 0) ctx.moveTo(startX + x, envY);
+          else ctx.lineTo(startX + x, envY);
+        }
+        ctx.stroke();
+      }
+
+      // Continuous wave line
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = 0; x <= L; x += 2) {
+        const y = centerY - maxA * Math.sin(k * x) * cosWt;
+        if (x === 0) ctx.moveTo(startX + x, y);
+        else ctx.lineTo(startX + x, y);
+      }
+      ctx.stroke();
+
+      // Discrete particles and velocity arrows
+      if (showBeads.checked) {
+        const numBeads = 40;
+        for (let i = 0; i <= numBeads; i++) {
+          const x = (i / numBeads) * L;
+          const spatialFactor = Math.sin(k * x);
+          const y = centerY - maxA * spatialFactor * cosWt;
+          
+          // Phase coloring: alternate color by adjacent loop
+          const loopIndex = Math.floor(x / (L / n));
+          const isInPhaseWithLoop0 = (loopIndex % 2 === 0);
+          ctx.fillStyle = isInPhaseWithLoop0 ? '#38bdf8' : '#f97316';
+
+          ctx.beginPath();
+          ctx.arc(startX + x, y, 4.5, 0, 2 * Math.PI);
+          ctx.fill();
+
+          // Velocity vector: dy/dt = maxA * spatialFactor * omega * sin(omega * t)
+          if (showVel.checked) {
+            const vy = maxA * spatialFactor * omega * sinWt * 0.18;
+            if (Math.abs(vy) > 0.5) {
+              ctx.strokeStyle = '#22c55e';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(startX + x, y);
+              ctx.lineTo(startX + x, y - vy);
+              ctx.stroke();
+
+              // Arrowhead
+              const arrowHeadSize = 3;
+              const dir = vy > 0 ? -1 : 1;
+              ctx.beginPath();
+              ctx.moveTo(startX + x, y - vy);
+              ctx.lineTo(startX + x - arrowHeadSize, y - vy - dir * arrowHeadSize);
+              ctx.lineTo(startX + x + arrowHeadSize, y - vy - dir * arrowHeadSize);
+              ctx.fillStyle = '#22c55e';
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      // Draw node indicators along the baseline
+      for (let i = 0; i <= n; i++) {
+        const nodeX = startX + (i * L) / n;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(nodeX, centerY, 3.5, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.font = '11px sans-serif';
+        ctx.fillText('N', nodeX - 4, centerY + 18);
+      }
+    }
+
+    let lastTime = 0;
+    function animate(currentTime) {
+      if (lastTime === 0) lastTime = currentTime;
+      const dt = (currentTime - lastTime) / 1000;
+      lastTime = currentTime;
+
+      if (isPlaying) {
+        t += dt;
+        draw();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    draw();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

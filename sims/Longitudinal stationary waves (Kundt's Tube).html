@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kundt's Tube & Longitudinal Standing Wave Simulation</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #0b0f19;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2 { margin: 0 0 6px 0; font-size: 20px; }
+    p { margin: 0 0 12px 0; color: #94a3b8; font-size: 13px; text-align: center; }
+    canvas {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      display: block;
+    }
+    .panel {
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #1f2937;
+      color: #f9fafb;
+    }
+    button.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+    label { font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  </style>
+</head>
+<body>
+
+  <h2>Kundt's Tube: Longitudinal Standing Wave &amp; Powder Demonstration</h2>
+  <p>Air molecules oscillate purely along the x-axis. Notice the vertical bands of <strong>compression</strong> and <strong>rarefaction</strong>.</p>
+
+  <canvas id="sim" width="860" height="460"></canvas>
+
+  <div class="legend">
+    <span><span class="swatch" style="background:#93c5fd;"></span> Air Molecules</span>
+    <span><span class="swatch" style="background:#eab308;"></span> Lycopodium Powder (Accumulates at Nodes)</span>
+    <span><span class="swatch" style="background:#a855f7;"></span> Displacement Wave &amp; Envelope</span>
+  </div>
+
+  <div class="panel">
+    <span>Harmonic Mode (Closed-Closed, L = nλ/2):</span>
+    <button class="mode-btn" onclick="setHarmonic(1)">n = 1 (Fundamental)</button>
+    <button class="mode-btn active" onclick="setHarmonic(2)">n = 2</button>
+    <button class="mode-btn" onclick="setHarmonic(3)">n = 3</button>
+    <button class="mode-btn" onclick="setHarmonic(4)">n = 4</button>
+  </div>
+
+  <div class="panel">
+    <button id="playBtn" onclick="togglePlay()">Pause</button>
+    <label>
+      Speed:
+      <input type="range" id="speedSlider" min="0.1" max="2.5" step="0.1" value="1">
+    </label>
+    <label>
+      Amplitude:
+      <input type="range" id="ampSlider" min="5" max="32" step="1" value="18">
+    </label>
+    <label>
+      <input type="checkbox" id="showGraph" checked> Show Displacement Wave &amp; Nodes
+    </label>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('sim');
+    const ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn');
+    const speedSlider = document.getElementById('speedSlider');
+    const ampSlider = document.getElementById('ampSlider');
+    const showGraph = document.getElementById('showGraph');
+
+    let isPlaying = true;
+    let t = 0;
+    let n = 2; // default n=2
+
+    // Tube Geometry
+    const tx = 60;
+    const ty = 40;
+    const tw = 740;
+    const th = 150;
+
+    // Air molecules configuration (uniform grid with subtle vertical stagger)
+    const cols = 90;
+    const rows = 14;
+    const particles = [];
+
+    for (let c = 0; c < cols; c++) {
+      const baseX = tx + (c / (cols - 1)) * tw;
+      for (let r = 0; r < rows; r++) {
+        const baseY = ty + 12 + (r / (rows - 1)) * (th - 35);
+        particles.push({
+          baseX,
+          baseY: baseY + (Math.sin(c * 2 + r) * 3)
+        });
+      }
+    }
+
+    // Dynamic Lycopodium Powder setup
+    const numGrains = 600;
+    const powder = [];
+    for (let i = 0; i < numGrains; i++) {
+      powder.push({
+        x: tx + Math.random() * tw,
+        y: ty + th - 4 - Math.random() * 4,
+        vy: 0,
+        vx: 0,
+        baseY: ty + th - 3
+      });
+    }
+
+    function setHarmonic(val) {
+      n = val;
+      document.querySelectorAll('.mode-btn').forEach((b, i) => {
+        b.classList.toggle('active', i + 1 === val);
+      });
+      // Gently redistribute powder on harmonic switch
+      powder.forEach(p => {
+        p.x = tx + Math.random() * tw;
+        p.y = p.baseY;
+        p.vx = 0;
+        p.vy = 0;
+      });
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? "Pause" : "Play";
+    }
+
+    function getDisplacement(xFromLeft, A, phase) {
+      const k = (n * Math.PI) / tw;
+      return A * Math.sin(k * xFromLeft) * Math.cos(phase);
+    }
+
+    function getLocalAmplitude(xFromLeft, A) {
+      const k = (n * Math.PI) / tw;
+      return Math.abs(A * Math.sin(k * xFromLeft));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const A = parseFloat(ampSlider.value);
+      const k = (n * Math.PI) / tw;
+
+      // 1. Draw Rigid End Barriers and Tube Boundary
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(tx - 12, ty - 6, 12, th + 12); // Left Wall (Node)
+      ctx.fillRect(tx + tw, ty - 6, 12, th + 12); // Right Wall (Node)
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(tx, ty, tw, th);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(tx, ty, tw, th);
+
+      // 2. Draw Air Molecules (all uniform soft blue)
+      ctx.fillStyle = '#93c5fd';
+      for (let p of particles) {
+        const xRel = p.baseX - tx;
+        const dx = getDisplacement(xRel, A, t);
+        const currX = p.baseX + dx;
+
+        ctx.beginPath();
+        ctx.arc(currX, p.baseY, 2, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      // 3. Draw and Animate Lycopodium Powder
+      ctx.fillStyle = '#eab308';
+      for (let p of powder) {
+        const xRel = p.x - tx;
+        const localA = getLocalAmplitude(xRel, A);
+        
+        // Agitate powder where local displacement amplitude is high
+        if (p.y >= p.baseY - 1 && isPlaying) {
+          if (localA > 3 && Math.random() < 0.25) {
+            p.vy = -(localA * 0.18 + Math.random() * 2);
+            // Push toward nearest node position: xRel = m * (tw / n)
+            const loopWidth = tw / n;
+            const nearestNodeRel = Math.round(xRel / loopWidth) * loopWidth;
+            const sign = nearestNodeRel > xRel ? 1 : -1;
+            p.vx = sign * (localA * 0.05 + Math.random() * 0.5);
+          }
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18; // gravity
+        p.vx *= 0.94; // damping
+
+        if (p.y > p.baseY) {
+          p.y = p.baseY;
+          p.vy = 0;
+        }
+        if (p.x < tx + 2) { p.x = tx + 2; p.vx = 0; }
+        if (p.x > tx + tw - 2) { p.x = tx + tw - 2; p.vx = 0; }
+
+        ctx.fillRect(p.x, p.y, 2, 2);
+      }
+
+      // 4. Mathematical Overlay Graphs
+      if (showGraph.checked) {
+        const gy = 330;
+        const gAmp = 55;
+
+        // Baseline
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(tx, gy);
+        ctx.lineTo(tx + tw, gy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Stationary wave envelope
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= tw; x += 4) {
+          const yEnv = gy - gAmp * Math.sin(k * x);
+          if (x === 0) ctx.moveTo(tx + x, yEnv); else ctx.lineTo(tx + x, yEnv);
+        }
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (let x = 0; x <= tw; x += 4) {
+          const yEnv = gy + gAmp * Math.sin(k * x);
+          if (x === 0) ctx.moveTo(tx + x, yEnv); else ctx.lineTo(tx + x, yEnv);
+        }
+        ctx.stroke();
+
+        // Live Displacement Trace: s(x, t)
+        const cosT = Math.cos(t);
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x <= tw; x += 2) {
+          const y = gy - gAmp * Math.sin(k * x) * cosT;
+          if (x === 0) ctx.moveTo(tx + x, y); else ctx.lineTo(tx + x, y);
+        }
+        ctx.stroke();
+
+        // Node & Antinode Labels
+        const loopWidth = tw / n;
+        ctx.font = '11px monospace';
+
+        // Nodes (N)
+        for (let i = 0; i <= n; i++) {
+          const nx = tx + i * loopWidth;
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(nx, gy, 4, 0, 2 * Math.PI);
+          ctx.fill();
+
+          ctx.fillText('DISP NODE', nx - 30, gy + 22);
+          ctx.fillText('(Zero Motion)', nx - 38, gy + 34);
+
+          // Guide line up to tube
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath();
+          ctx.moveTo(nx, ty + th);
+          ctx.lineTo(nx, gy - 8);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Antinodes (A)
+        for (let i = 0; i < n; i++) {
+          const ax = tx + (i + 0.5) * loopWidth;
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText('DISP ANTINODE', ax - 42, gy + 22);
+          ctx.fillText('(Max Excursion)', ax - 44, gy + 34);
+        }
+
+        ctx.fillStyle = '#a855f7';
+        ctx.font = '12px sans-serif';
+        ctx.fillText('Displacement Curve s(x, t)', tx, gy - 70);
+      }
+    }
+
+    let lastTime = 0;
+    function animate(currentTime) {
+      if (lastTime === 0) lastTime = currentTime;
+      const dt = (currentTime - lastTime) / 1000;
+      lastTime = currentTime;
+
+      if (isPlaying) {
+        const speed = parseFloat(speedSlider.value);
+        t += dt * 3.5 * speed;
+      }
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    draw();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

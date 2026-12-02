@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resonance &amp; Discrete Harmonics (Refined)</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #0b0f19;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h2 { margin: 0 0 6px 0; font-size: 20px; }
+    p { margin: 0 0 12px 0; color: #94a3b8; font-size: 13px; text-align: center; max-width: 860px; }
+    canvas {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      display: block;
+    }
+    .controls-card {
+      margin-top: 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 820px;
+      box-sizing: border-box;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    input[type=range].main-slider {
+      flex-grow: 1;
+      height: 8px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    .freq-readout {
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 85px;
+      text-align: right;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    button:hover { background: #334155; }
+    button.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+    .step-btn {
+      padding: 4px 10px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .status-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .res-on { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .res-off { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; }
+  </style>
+</head>
+<body>
+
+  <h2>Stationary Wave Formation: Discrete Resonant Frequencies</h2>
+  <p>The slider features <strong>magnetic snapping</strong> onto harmonic values. Notice that moving even 0.05 Hz off resonance causes phase mismatch between consecutive reflections, collapsing the wave envelope.</p>
+
+  <canvas id="simCanvas" width="860" height="420"></canvas>
+
+  <div class="controls-card">
+    <div class="slider-row">
+      <label><strong>Drive Frequency ($f$):</strong></label>
+      <button class="step-btn" onclick="nudge(-0.02)">&minus; 0.02</button>
+      <input type="range" id="freqSlider" class="main-slider" min="0.5" max="5.5" step="0.01" value="1.0">
+      <button class="step-btn" onclick="nudge(0.02)">+ 0.02</button>
+      <span id="freqLabel" class="freq-readout">1.00 Hz</span>
+    </div>
+
+    <div class="btn-row">
+      <span>Harmonic Presets:</span>
+      <button class="mode-btn active" onclick="setFreq(1.0)">f₁ = 1.00 Hz</button>
+      <button class="mode-btn" onclick="setFreq(2.0)">f₂ = 2.00 Hz</button>
+      <button class="mode-btn" onclick="setFreq(3.0)">f₃ = 3.00 Hz</button>
+      <button class="mode-btn" onclick="setFreq(4.0)">f₄ = 4.00 Hz</button>
+      <button class="mode-btn" onclick="setFreq(5.0)">f₅ = 5.00 Hz</button>
+      <button class="mode-btn" onclick="setFreq(1.35)" style="color:#f87171;">Off-Res (1.35 Hz)</button>
+      <span id="statusBadge" class="status-badge res-on">RESONANT (n=1)</span>
+    </div>
+
+    <div class="btn-row" style="border-top: 1px solid #334155; padding-top: 8px;">
+      <button id="pauseBtn" onclick="togglePlay()">Pause</button>
+      <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+        Speed:
+        <input type="range" id="speedSlider" min="0.2" max="1.5" step="0.1" value="0.7" style="width:100px;">
+      </label>
+      <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+        <input type="checkbox" id="snapCheck" checked> Magnetic Snap to Harmonics
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const freqSlider = document.getElementById('freqSlider');
+    const freqLabel = document.getElementById('freqLabel');
+    const statusBadge = document.getElementById('statusBadge');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const speedSlider = document.getElementById('speedSlider');
+    const snapCheck = document.getElementById('snapCheck');
+
+    let isPlaying = true;
+    let t = 0;
+
+    // String layout
+    const startX = 60;
+    const stringL = 740;
+    const stringY = 130;
+    const numPoints = 370;
+    const dx = stringL / (numPoints - 1);
+
+    // Physics constants
+    // Set v such that f1 = 1.00 Hz -> lambda = 2L = 1480 px. v = 1480 px/s
+    const V = 1480; 
+    const numPasses = 24;
+    const rCoeff = -0.95;
+    const inputAmp = 7.5; // dialed down so resonant peaks never exceed canvas bounds
+
+    let currentFreq = 1.0;
+
+    function applyMagneticSnap(val) {
+      if (!snapCheck.checked) return val;
+      // Snap threshold: if within 0.05 Hz of an integer harmonic, snap to it
+      const nearestInt = Math.round(val);
+      if (Math.abs(val - nearestInt) < 0.05 && nearestInt >= 1 && nearestInt <= 5) {
+        return nearestInt;
+      }
+      return val;
+    }
+
+    freqSlider.oninput = (e) => {
+      let rawVal = parseFloat(e.target.value);
+      currentFreq = applyMagneticSnap(rawVal);
+      freqSlider.value = currentFreq;
+      freqLabel.textContent = currentFreq.toFixed(2) + " Hz";
+      updateModeButtons();
+    };
+
+    function nudge(delta) {
+      let val = Math.max(0.5, Math.min(5.5, currentFreq + delta));
+      val = Math.round(val * 100) / 100;
+      setFreq(val);
+    }
+
+    function setFreq(val) {
+      currentFreq = val;
+      freqSlider.value = val;
+      freqLabel.textContent = val.toFixed(2) + " Hz";
+      updateModeButtons();
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(currentFreq.toFixed(2) + ' Hz') || (currentFreq === 1.35 && btn.textContent.includes('Off-Res')));
+      });
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      pauseBtn.textContent = isPlaying ? "Pause" : "Play";
+    }
+
+    // Displacement calculation by summing multiple counter-propagating reflection passes
+    function calculateDisplacement(x, time) {
+      const omega = 2 * Math.PI * currentFreq;
+      const k = omega / V;
+      let totalY = 0;
+
+      for (let p = 0; p < numPasses; p++) {
+        // Forward wave pass
+        const distFwd = p * 2 * stringL + x;
+        const phaseFwd = omega * time - k * distFwd;
+        const decayFwd = Math.pow(Math.abs(rCoeff), 2 * p);
+        totalY += inputAmp * decayFwd * Math.sin(phaseFwd);
+
+        // Backward wave pass (reflected off right boundary, inverted)
+        const distBwd = (p * 2 + 1) * stringL + (stringL - x);
+        const phaseBwd = omega * time - k * distBwd;
+        const decayBwd = Math.pow(Math.abs(rCoeff), 2 * p + 1);
+        totalY -= inputAmp * decayBwd * Math.sin(phaseBwd);
+      }
+
+      if (x === 0 || x === stringL) return 0;
+      return totalY;
+    }
+
+    // Steady state amplitude response for spectrum curve
+    function getSteadyStateAmp(f) {
+      const omega = 2 * Math.PI * f;
+      const roundTripPhase = (omega * 2 * stringL) / V;
+      const r2 = 0.90;
+      const denominator = Math.sqrt(1 + r2 * r2 - 2 * r2 * Math.cos(roundTripPhase));
+      return (inputAmp * 0.45) / denominator;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const nearestHarmonic = Math.round(currentFreq);
+      const isResonant = Math.abs(currentFreq - nearestHarmonic) < 0.03 && nearestHarmonic >= 1 && nearestHarmonic <= 5;
+
+      if (isResonant) {
+        statusBadge.className = "status-badge res-on";
+        statusBadge.textContent = `RESONANT (n = ${nearestHarmonic})`;
+      } else {
+        statusBadge.className = "status-badge res-off";
+        statusBadge.textContent = "OFF-RESONANCE (Envelope Destructs)";
+      }
+
+      // 1. Draw Support Brackets
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(startX - 12, stringY - 50, 12, 100);
+      ctx.fillRect(startX + stringL, stringY - 50, 12, 100);
+
+      // Equilibrium dashed line
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(startX, stringY);
+      ctx.lineTo(startX + stringL, stringY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Driver (Vibration Gen.)', startX - 20, stringY - 58);
+      ctx.fillText('Fixed End', startX + stringL - 35, stringY - 58);
+
+      // 2. Compute and Draw String
+      ctx.beginPath();
+      for (let i = 0; i < numPoints; i++) {
+        const x = i * dx;
+        const y = calculateDisplacement(x, t);
+        const screenX = startX + x;
+        const screenY = stringY - y;
+
+        if (i === 0) ctx.moveTo(screenX, screenY);
+        else ctx.lineTo(screenX, screenY);
+      }
+
+      ctx.strokeStyle = isResonant ? '#4ade80' : '#f87171';
+      ctx.lineWidth = isResonant ? 3 : 1.8;
+      ctx.stroke();
+
+      // Driver pin
+      const driverY = stringY - calculateDisplacement(10, t) * 0.3;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(startX, driverY, 4.5, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // 3. Steady-State Resonance Spectrum Curve (Bottom Window)
+      const graphX = startX;
+      const graphY = 370;
+      const graphW = stringL;
+      const graphH = 120;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(graphX, graphY - graphH, graphW, graphH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(graphX, graphY - graphH, graphW, graphH);
+
+      ctx.font = '12px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Steady-State Response Spectrum: Loop Amplitude vs Drive Frequency', graphX + 12, graphY - graphH + 18);
+
+      // Graph curve
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let px = 0; px <= graphW; px += 2) {
+        const f = 0.5 + (px / graphW) * (5.5 - 0.5);
+        const amp = getSteadyStateAmp(f);
+        const py = graphY - Math.min(graphH - 12, amp * 1.6);
+        if (px === 0) ctx.moveTo(graphX + px, py);
+        else ctx.lineTo(graphX + px, py);
+      }
+      ctx.stroke();
+
+      // Label Harmonics on Spectrum
+      for (let h = 1; h <= 5; h++) {
+        const hx = graphX + ((h - 0.5) / (5.5 - 0.5)) * graphW;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, graphY);
+        ctx.lineTo(hx, graphY - graphH + 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '10px monospace';
+        ctx.fillText(`f${h}=${h}Hz`, hx - 18, graphY - graphH + 34);
+      }
+
+      // Marker for active frequency
+      const curX = graphX + ((currentFreq - 0.5) / (5.5 - 0.5)) * graphW;
+      const curAmp = getSteadyStateAmp(currentFreq);
+      const curY = graphY - Math.min(graphH - 12, curAmp * 1.6);
+
+      ctx.fillStyle = isResonant ? '#4ade80' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(curX, curY, 6, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // Guide line
+      ctx.strokeStyle = isResonant ? 'rgba(74, 222, 128, 0.7)' : 'rgba(239, 68, 68, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(curX, graphY);
+      ctx.lineTo(curX, curY);
+      ctx.stroke();
+    }
+
+    let lastTime = 0;
+    function animate(currentTime) {
+      if (lastTime === 0) lastTime = currentTime;
+      const dt = (currentTime - lastTime) / 1000;
+      lastTime = currentTime;
+
+      if (isPlaying) {
+        const speed = parseFloat(speedSlider.value);
+        // Scaled down by 0.45 to prevent high harmonics from blurring
+        t += dt * speed * 0.45;
+      }
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    draw();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
