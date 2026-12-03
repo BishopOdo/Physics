@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A-Level Physics Simulations</title>
+  <title>Scalars & Vectors Interactive Lab — A-Level Physics</title>
   <style>
     :root {
       --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
+      --panel: #1e293b;
+      --panel-alt: #162033;
       --border: #334155;
       --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
     }
 
     * {
@@ -22,427 +25,408 @@
       padding: 0;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* --- MENU VIEW --- */
-    #menu-view {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.5rem;
-    }
-
-    h1 {
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      color: var(--text-muted);
-      margin-top: 0.35rem;
-      font-size: 0.95rem;
-    }
-
-    .search-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      width: 260px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .search-box:focus {
-      border-color: var(--accent);
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .filter-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .filter-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .filter-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.35rem;
+    body {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
-      text-decoration: none;
-      color: inherit;
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .topic-badge {
-      display: inline-block;
-      align-self: flex-start;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      margin-bottom: 0.75rem;
-    }
-
-    .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 0.5rem;
-      line-height: 1.3;
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      margin-bottom: 1.25rem;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 0.85rem;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 3rem;
-      color: var(--text-muted);
-      background: var(--surface);
-      border-radius: 12px;
-      border: 1px dashed var(--border);
-    }
-
-    /* --- FULLSCREEN SIM VIEW WITH DEDICATED BOTTOM BAR --- */
-    #player-view {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #090d16;
-      z-index: 100;
-      flex-direction: column;
-    }
-
-    #sim-frame {
-      flex: 1;
-      width: 100%;
-      min-height: 0;
-      border: none;
-      display: block;
-    }
-
-    .bottom-bar {
-      height: 38px;
+    /* TOP BAR */
+    .topbar {
+      height: 46px;
       flex-shrink: 0;
-      background: #0f172a;
-      border-top: 1px solid var(--border);
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
-      gap: 12px;
+      padding: 0 14px;
+      gap: 10px;
     }
 
-    .bar-title {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-weight: 500;
+    .brand {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .pill-btn {
-      background: var(--surface);
-      color: #f8fafc;
+    .brand span {
+      color: var(--accent);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      padding: 0.28rem 0.75rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 5px 11px;
       border-radius: 6px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      transition: border-color 0.15s, background 0.15s;
+      transition: all 0.15s;
+      white-space: nowrap;
     }
 
-    .pill-btn:hover {
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .quiz-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .quiz-toggle.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+    }
+
+    /* MAIN SPLIT VIEW */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      width: 100%;
+    }
+
+    .canvas-wrap {
+      flex: 0 0 64%;
+      position: relative;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .controls-pane {
+      flex: 0 0 36%;
+      background: var(--panel-alt);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
       border-color: var(--accent);
-      background: var(--surface-hover);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .readout {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .readout-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .readout-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-box {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-blur {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s;
+    }
+
+    /* Scalar vs Vector Pairs Grid */
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .pair-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .pair-card:hover {
+      border-color: var(--accent);
+    }
+
+    .pair-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      padding: 2px 0;
+    }
+
+    .tag-s {
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+
+    .tag-v {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.68rem;
+    }
+
+    .hidden-text {
+      background: #334155;
+      color: transparent;
+      border-radius: 3px;
+      padding: 0 4px;
+    }
+
+    .module-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .module-panel.active {
+      display: flex;
     }
   </style>
 </head>
 <body>
 
-  <!-- LAUNCHER MENU -->
-  <div id="menu-view">
-    <header>
-      <div>
-        <h1>A-Level Physics Interactive Demos</h1>
-        <p class="subtitle">Select a simulation below to launch full-screen classroom view</p>
-      </div>
-      <input
-        type="search"
-        id="search-input"
-        class="search-box"
-        placeholder="Search topics or demos..."
-        aria-label="Search simulations"
-      />
-    </header>
-
-    <div id="filter-bar" class="filter-bar"></div>
-    <main id="sim-grid" class="grid"></main>
-  </div>
-
-  <!-- FULLSCREEN SIMULATION PLAYER -->
-  <div id="player-view">
-    <iframe id="sim-frame" title="Physics Simulation"></iframe>
-    <div class="bottom-bar">
-      <button id="back-btn" class="pill-btn" title="Return to simulation menu">
-        ← All Simulations
-      </button>
-      <span id="active-sim-title" class="bar-title"></span>
-      <button id="fullscreen-btn" class="pill-btn" title="Toggle browser fullscreen">
-        ⛶ Fullscreen
-      </button>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      Scalars &amp; Vectors <span>A-Level Physics</span>
     </div>
-  </div>
 
-  <script>
-    const menuView = document.getElementById("menu-view");
-    const playerView = document.getElementById("player-view");
-    const simFrame = document.getElementById("sim-frame");
-    const simGrid = document.getElementById("sim-grid");
-    const filterBar = document.getElementById("filter-bar");
-    const searchInput = document.getElementById("search-input");
-    const backBtn = document.getElementById("back-btn");
-    const fullscreenBtn = document.getElementById("fullscreen-btn");
-    const activeSimTitle = document.getElementById("active-sim-title");
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="0">1. Scalars vs. Vectors</button>
+      <button class="tab-btn" data-tab="1">2. Right-Angle Addition</button>
+      <button class="tab-btn" data-tab="2">3. Scale Drawing</button>
+      <button class="tab-btn" data-tab="3">4. Resolving Vectors</button>
+    </nav>
 
-    let allSims = [];
-    let activeTopic = "All";
-    let searchQuery = "";
+    <button id="quiz-btn" class="quiz-toggle" title="Hide final calculated answers for class questioning">
+      👁 Quiz Mode: OFF
+    </button>
+  </header>
 
-    async function init() {
-      try {
-        const response = await fetch("sims.json");
-        if (!response.ok) throw new Error("Could not load sims.json");
-        allSims = await response.json();
-      } catch (err) {
-        simGrid.innerHTML = `<div class="empty-state">Error loading <code>sims.json</code>. Ensure it is in the root folder and valid JSON.</div>`;
-        return;
-      }
+  <!-- WORKSPACE -->
+  <main class="workspace">
+    <section class="canvas-wrap">
+      <div id="canvas-hint" class="canvas-hint">Click grid to add waypoints • Click Start again to close loop</div>
+      <canvas id="sim-canvas"></canvas>
+    </section>
 
-      renderFilters();
-      renderCards();
-      handleUrlRouting();
-    }
+    <aside class="controls-pane">
 
-    function renderFilters() {
-      const topics = ["All", ...new Set(allSims.map(s => s.topic))];
-      filterBar.innerHTML = topics.map(topic => `
-        <button
-          class="filter-btn ${topic === activeTopic ? "active" : ""}"
-          data-topic="${topic}"
-        >${topic}</button>
-      `).join("");
-
-      filterBar.querySelectorAll(".filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeTopic = btn.dataset.topic;
-          renderFilters();
-          renderCards();
-        });
-      });
-    }
-
-    function renderCards() {
-      const filtered = allSims.filter(sim => {
-        const matchesTopic = activeTopic === "All" || sim.topic === activeTopic;
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
-          sim.title.toLowerCase().includes(q) ||
-          sim.description.toLowerCase().includes(q) ||
-          sim.topic.toLowerCase().includes(q);
-        return matchesTopic && matchesSearch;
-      });
-
-      if (filtered.length === 0) {
-        simGrid.innerHTML = `<div class="empty-state">No simulations match your filter.</div>`;
-        return;
-      }
-
-      simGrid.innerHTML = filtered.map(sim => `
-        <a class="card" href="?sim=${encodeURIComponent(sim.id)}" data-id="${sim.id}">
-          <div>
-            <span class="topic-badge">${sim.topic}</span>
-            <h2>${sim.title}</h2>
-            <p>${sim.description}</p>
+      <!-- MODULE 1: SCALARS VS VECTORS -->
+      <div id="panel-0" class="module-panel active">
+        <div class="card">
+          <div class="card-title">Path Presets &amp; Motion</div>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn" id="preset-zigzag">L-Path (3-4-5)</button>
+            <button class="btn" id="preset-loop">Closed Loop (s = 0)</button>
+            <button class="btn" id="preset-clear">Clear Path</button>
           </div>
-          <div class="card-footer">
-            <span>Launch Simulation</span>
-            <span>→</span>
+          <div class="btn-row">
+            <button class="btn primary" id="replay-motion">▶ Replay Particle</button>
           </div>
-        </a>
-      `).join("");
+        </div>
 
-      simGrid.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("click", (e) => {
-          e.preventDefault();
-          openSim(card.dataset.id, true);
-        });
-      });
-    }
+        <div class="card">
+          <div class="card-title">Live Path Measurements</div>
+          <div class="readout-grid">
+            <div class="readout">
+              <div class="readout-label" style="color:var(--amber);">Distance d (Scalar)</div>
+              <div class="readout-val" id="m0-dist">0.0 m</div>
+            </div>
+            <div class="readout">
+              <div class="readout-label" style="color:var(--green);">Displacement s (Vector)</div>
+              <div class="readout-val quiz-target" id="m0-disp">0.0 m</div>
+            </div>
+          </div>
+          <div class="formula-box" style="margin-top:8px;" id="m0-bearing">
+            Direction from Start: —
+          </div>
+        </div>
 
-    function loadFrameWithoutHistory(url) {
-      if (simFrame.contentWindow) {
-        simFrame.contentWindow.location.replace(url);
-      } else {
-        simFrame.src = url;
-      }
-    }
+        <div class="card">
+          <div class="card-title">
+            <span>Physical Quantities (Click to Quiz)</span>
+            <button class="btn" id="toggle-all-pairs" style="padding:2px 7px;font-size:0.7rem;">Hide/Show All</button>
+          </div>
+          <div class="pairs-grid" id="pairs-grid"></div>
+        </div>
+      </div>
 
-    function openSim(id, pushHistory = false) {
-      const sim = allSims.find(s => s.id === id);
-      if (!sim) {
-        closeSim(false);
-        return;
-      }
-
-      if (pushHistory) {
-        const url = new URL(window.location);
-        url.searchParams.set("sim", sim.id);
-        window.history.pushState({ sim: sim.id }, "", url);
-      }
-
-      document.title = `${sim.title} — A-Level Physics`;
-      activeSimTitle.textContent = `${sim.topic} • ${sim.title}`;
-      menuView.style.display = "none";
-      playerView.style.display = "flex";
-      loadFrameWithoutHistory(sim.file);
-    }
-
-    function closeSim(pushHistory = true) {
-      if (pushHistory) {
-        const url = new URL(window.location);
-        url.searchParams.delete("sim");
-        window.history.pushState({}, "", url);
-      }
-
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-
-      document.title = "A-Level Physics Simulations";
-      loadFrameWithoutHistory("about:blank");
-      playerView.style.display = "none";
-      menuView.style.display = "block";
-    }
-
-    function handleUrlRouting() {
-      const params = new URLSearchParams(window.location.search);
-      const simId = params.get("sim");
-      if (simId) {
-        openSim(simId, false);
-      } else {
-        closeSim(false);
-      }
-    }
-
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderCards();
-    });
-
-    backBtn.addEventListener("click", () => {
-      if (window.history.state && window.history.state.sim) {
-        window.history.back();
-      } else {
-        closeSim(true);
-      }
-    });
-
-    fullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    });
-
-    window.addEventListener("popstate", handleUrlRouting);
-
-    init();
-  </script>
-</body>
-</html>
+      <!-- MODULE 2: RIGHT-ANGLE ADDITION -->
+      <div id="panel-1" class="module-panel">
+        <div class="card">
+          <div class="card-title">Perpendicular Vectors (90°)</div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span style="color:var(--accent);">Vector A (Horizontal)</span>
+              <span id="m1-a-val">40 N</span>
+            </div>
+            <input type="range" id="m1-a" min="10" max="100" value="40" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span style="color:var(--green);">Vector B (Vertical)</span>
+              <span id="m1-b-val">30 N</span>
+            </div>
+            <input type="range" id="m1-b" min="10" max
