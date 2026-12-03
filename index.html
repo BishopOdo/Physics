@@ -286,12 +286,18 @@
     let searchQuery = "";
 
     async function init() {
-      try {
-        const response = await fetch("sims.json");
-        if (!response.ok) throw new Error("Could not load sims.json");
+     try {
+        const response = await fetch("sims.json", { cache: "no-cache" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} (${response.statusText}) — check filename/capitalization.`);
+        }
         allSims = await response.json();
       } catch (err) {
-        simGrid.innerHTML = `<div class="empty-state">Error loading <code>sims.json</code>. Ensure it is in the root folder and valid JSON.</div>`;
+        const isFileProtocol = window.location.protocol === "file:";
+        simGrid.innerHTML = `<div class="empty-state">
+          <strong>Error loading <code>sims.json</code>:</strong> ${err.message}
+          ${isFileProtocol ? "<br><br>You are opening this via <code>file://</code>. Open your live GitHub Pages link instead." : ""}
+        </div>`;
         return;
       }
 
