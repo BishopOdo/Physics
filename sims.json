@@ -7,6 +7,13 @@
     "file": "sims/scalars_and_vectors_lab.html"
   },
   {
+    "id": "balanced-forces",
+    "topic": "Mechanics",
+    "title": "Balanced Forces & Equilibrium",
+    "description": "Investigate coplanar forces in equilibrium using a virtual two-pulley rig, closed triangle of forces, inclined plane component resolution, and Newton's 1st Law at constant velocity.",
+    "file": "sims/balanced_forces_lab.html"
+  },
+  {
     "id": "shm-circular-motion",
     "topic": "Mechanics & Oscillations",
     "title": "SHM & Circular Motion",
