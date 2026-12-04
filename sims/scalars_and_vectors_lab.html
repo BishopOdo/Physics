@@ -154,7 +154,7 @@
               <span class="text-slate-300">Straight line + bearing</span>
             </div>
             <div class="text-[10px] text-slate-400 pt-0.5 border-t border-slate-800">
-              Click grid to add waypoints &bull; Drag nodes to move &bull; 1 sq = 10 m
+              Click grid to add waypoints &bull; Click START to close loop &bull; 1 sq = 10 m
             </div>
           </div>
 
@@ -221,27 +221,17 @@
       <!-- LEFT PANE: Draggable Right-Angle Canvas (64%) -->
       <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
         <div class="flex-1 min-h-0 relative" id="canvas-wrap-1">
-          <canvas id="canvas-1" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          <canvas id="canvas-1" class="w-full h-full"></canvas>
           <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
             Drag the <span class="text-cyan-400 font-bold">Vector A</span> or <span class="text-emerald-400 font-bold">Vector B</span> arrowheads directly on the grid.
           </div>
         </div>
       </div>
 
-      <!-- RIGHT PANE: Presets, Sliders, Geometry Toggle & Live Math (36%) -->
+      <!-- RIGHT PANE: Sliders, Geometry Toggle & Live Math (36%) -->
       <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
-        <!-- Context Presets -->
-        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Scenario Presets</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button onclick="setTab2Preset('force', 40, 30)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Force: 30N &amp; 40N</button>
-            <button onclick="setTab2Preset('boat', 8, 6)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Boat &amp; River</button>
-            <button onclick="setTab2Preset('vel', 12, 5)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Perp. Velocities</button>
-          </div>
-        </div>
-
         <!-- Sliders & Head-to-Tail / Tail-to-Tail Toggle -->
-        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2.5">
           <div class="grid grid-cols-2 gap-1 bg-lab-950 p-1 rounded-lg border border-slate-800">
             <button onclick="setTab2Geometry('head')" id="t2-geom-head" class="py-1 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition">
               Head-to-Tail (Triangle)
@@ -253,7 +243,7 @@
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-0.5">
-              <span class="text-cyan-400" id="t2-label-a">Horizontal Vector A</span>
+              <span class="text-cyan-400" id="t2-label-a">Horizontal Force A</span>
               <span class="font-mono text-white" id="t2-val-a">40 N</span>
             </div>
             <input type="range" id="t2-slider-a" min="5" max="120" step="1" value="40" oninput="onTab2Slider()" class="w-full">
@@ -261,7 +251,7 @@
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-0.5">
-              <span class="text-emerald-400" id="t2-label-b">Vertical Vector B</span>
+              <span class="text-emerald-400" id="t2-label-b">Vertical Force B</span>
               <span class="font-mono text-white" id="t2-val-b">30 N</span>
             </div>
             <input type="range" id="t2-slider-b" min="5" max="120" step="1" value="30" oninput="onTab2Slider()" class="w-full accent-emerald">
@@ -270,30 +260,30 @@
 
         <!-- Step-by-Step Worked Pythagoras & Trig Box -->
         <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="p-2.5 rounded-lg bg-lab-950 border border-rose-500/30 space-y-1">
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-lg bg-lab-950 border border-rose-500/30 space-y-1.5">
               <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">1. Resultant Magnitude (Pythagoras)</div>
               <div class="font-mono text-xs text-slate-300" id="t2-math-eq1">R = &radic;(A&sup2; + B&sup2;) = &radic;(40&sup2; + 30&sup2;)</div>
               <div class="font-mono text-xs text-slate-400" id="t2-math-sub1">R = &radic;(1600 + 900) = &radic;2500</div>
-              <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+              <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center">
                 <span class="text-xs text-slate-400">Magnitude R:</span>
                 <span id="t2-math-res1" class="font-mono text-lg font-bold text-rose-400">R = 50.0 N</span>
               </div>
             </div>
 
-            <div class="p-2.5 rounded-lg bg-lab-950 border border-cyan-500/30 space-y-1">
+            <div class="p-3 rounded-lg bg-lab-950 border border-cyan-500/30 space-y-1.5">
               <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">2. Angle &theta; (Trigonometry)</div>
               <div class="font-mono text-xs text-slate-300 flex items-center">
                 tan(&theta;) = <span class="math-frac"><span>Opp</span><span>Adj</span></span> = <span class="math-frac"><span id="t2-frac-num">30</span><span id="t2-frac-den">40</span></span> <span id="t2-tan-dec" class="ml-1">= 0.750</span>
               </div>
-              <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+              <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center">
                 <span class="text-xs text-slate-400">Direction &theta;:</span>
                 <span id="t2-math-res2" class="font-mono text-lg font-bold text-cyan-300">&theta; = 36.9&deg;</span>
               </div>
             </div>
           </div>
 
-          <div class="text-[11px] text-slate-400 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+          <div class="text-[11px] text-slate-400 bg-lab-950 px-2.5 py-2 rounded-lg border border-slate-800">
             <strong class="text-slate-200">Note:</strong> Both triangle and parallelogram constructions yield the exact same resultant <strong class="text-rose-400">R</strong>.
           </div>
         </div>
@@ -307,7 +297,7 @@
       <!-- LEFT PANE: Graph Paper Canvas + Virtual Ruler & Protractor (64%) -->
       <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
         <div class="flex-1 min-h-0 relative" id="canvas-wrap-2">
-          <canvas id="canvas-2" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          <canvas id="canvas-2" class="w-full h-full"></canvas>
           <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] pointer-events-none">
             <span class="font-bold text-emerald-400">Scale: 1.0 cm = 10 N</span> &bull; <span class="text-slate-300">Slide Vector B head-to-tail, then measure R with Ruler &amp; Protractor.</span>
           </div>
@@ -390,7 +380,7 @@
             </div>
           </div>
           <div class="text-[11px] text-slate-400 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
-            <strong class="text-slate-200">Tip:</strong> Drag the ruler body to move it, or drag its <span class="text-cyan-400 font-bold">blue end handle</span> to rotate and align with <strong class="text-rose-400">R</strong>.
+            <strong class="text-slate-200">Tip:</strong> Drag the ruler or protractor body to move it, or drag its <span class="text-cyan-400 font-bold">end/top handle</span> to rotate and align with any vector.
           </div>
         </div>
       </div>
@@ -403,7 +393,7 @@
       <!-- LEFT PANE: Vector Resolution / Inclined Plane Canvas (64%) -->
       <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
         <div class="flex-1 min-h-0 relative" id="canvas-wrap-3">
-          <canvas id="canvas-3" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          <canvas id="canvas-3" class="w-full h-full"></canvas>
           <div id="t4-canvas-hint" class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
             Drag the <span class="text-rose-400 font-bold">Force vector tip</span> or adjust sliders to resolve into perpendicular components.
           </div>
@@ -429,9 +419,9 @@
           <div>
             <div class="flex justify-between text-xs font-semibold mb-0.5">
               <span class="text-rose-400" id="t4-mag-label">Force Magnitude (F)</span>
-              <span class="font-mono text-white" id="t4-mag-val">100 N</span>
+              <span class="font-mono text-white" id="t4-mag-val">180 N</span>
             </div>
-            <input type="range" id="t4-slider-mag" min="20" max="150" step="5" value="100" oninput="onTab4Input()" class="w-full accent-rose">
+            <input type="range" id="t4-slider-mag" min="20" max="250" step="5" value="180" oninput="onTab4Input()" class="w-full accent-rose">
           </div>
 
           <div>
@@ -442,10 +432,19 @@
             <input type="range" id="t4-slider-ang" min="0" max="85" step="1" value="30" oninput="onTab4Input()" class="w-full">
           </div>
 
+          <!-- Slope Position Slider (visible in Inclined Plane mode) -->
+          <div id="t4-slope-pos-wrap" class="hidden">
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-slate-300">Block Position on Ramp</span>
+              <span class="font-mono text-white" id="t4-pos-val">55%</span>
+            </div>
+            <input type="range" id="t4-slider-pos" min="20" max="88" step="1" value="55" oninput="onTab4Input()" class="w-full">
+          </div>
+
           <div class="flex gap-1.5 pt-0.5">
-            <button onclick="setTab4Preset(100, 30)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">30&deg;</button>
-            <button onclick="setTab4Preset(100, 45)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">45&deg;</button>
-            <button onclick="setTab4Preset(100, 60)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">60&deg;</button>
+            <button onclick="setTab4Preset(180, 30)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">30&deg;</button>
+            <button onclick="setTab4Preset(180, 45)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">45&deg;</button>
+            <button onclick="setTab4Preset(180, 60)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">60&deg;</button>
           </div>
         </div>
 
@@ -458,10 +457,10 @@
                 <span class="text-[11px] font-bold uppercase text-emerald-400" id="t4-comp1-title">Horizontal Component (Adjacent)</span>
                 <span class="text-[10px] font-mono text-slate-400">Cos touches &theta;</span>
               </div>
-              <div class="font-mono text-xs text-slate-300" id="t4-comp1-eq">Fₓ = F cos(&theta;) = 100 &times; cos(30&deg;)</div>
+              <div class="font-mono text-xs text-slate-300" id="t4-comp1-eq">Fₓ = F cos(&theta;) = 180 &times; cos(30&deg;)</div>
               <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
                 <span class="text-xs text-slate-400">Value:</span>
-                <span id="t4-comp1-res" class="font-mono text-lg font-bold text-emerald-400">Fₓ = 86.6 N</span>
+                <span id="t4-comp1-res" class="font-mono text-lg font-bold text-emerald-400">Fₓ = 155.9 N</span>
               </div>
             </div>
 
@@ -471,10 +470,10 @@
                 <span class="text-[11px] font-bold uppercase text-amber-400" id="t4-comp2-title">Vertical Component (Opposite)</span>
                 <span class="text-[10px] font-mono text-slate-400">Sin opposite &theta;</span>
               </div>
-              <div class="font-mono text-xs text-slate-300" id="t4-comp2-eq">Fᵧ = F sin(&theta;) = 100 &times; sin(30&deg;)</div>
+              <div class="font-mono text-xs text-slate-300" id="t4-comp2-eq">Fᵧ = F sin(&theta;) = 180 &times; sin(30&deg;)</div>
               <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
                 <span class="text-xs text-slate-400">Value:</span>
-                <span id="t4-comp2-res" class="font-mono text-lg font-bold text-amber-400">Fᵧ = 50.0 N</span>
+                <span id="t4-comp2-res" class="font-mono text-lg font-bold text-amber-400">Fᵧ = 90.0 N</span>
               </div>
             </div>
           </div>
@@ -583,7 +582,7 @@
       ctx.restore();
     }
 
-    function drawPillLabel(ctx, text, x, y, bgColor = 'rgba(15, 23, 42, 0.92)', textColor = '#f8fafc', borderColor = 'rgba(148, 163, 184, 0.35)') {
+    function drawPillLabel(ctx, text, x, y, bgColor = 'rgba(15, 23, 42, 0.95)', textColor = '#f8fafc', borderColor = 'rgba(148, 163, 184, 0.45)') {
       ctx.save();
       ctx.font = '600 12px "JetBrains Mono", monospace';
       const metrics = ctx.measureText(text);
@@ -591,7 +590,7 @@
       const h = 22;
       ctx.fillStyle = bgColor;
       ctx.strokeStyle = borderColor;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
       ctx.fill();
@@ -683,9 +682,8 @@
         ];
       } else if (type === 'track400') {
         t1CustomTrack400 = true;
-        // 400m stadium oval approximation (100m straights + 100m semicircles)
         const pts = [];
-        const cx = 0, cy = 0, straightHalf = 5, radius = 3.183; // perimeter = 2*10 + 2*pi*3.183 = 40 units = 400m
+        const straightHalf = 5, radius = 3.183;
         for (let i = 0; i <= 12; i++) {
           const a = -Math.PI / 2 + (Math.PI * i) / 12;
           pts.push({ x: straightHalf + radius * Math.cos(a), y: radius * Math.sin(a) });
@@ -858,20 +856,11 @@
         });
       }
 
-      if (t1Waypoints.length > 0) {
-        const s0 = toScreen(t1Waypoints[0]);
-        drawPillLabel(ctx, 'START', s0.x, s0.y + 20, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
-      }
-
       // Solid Cyan Displacement Vector Arrow
       if (t1Waypoints.length > 0 && stats.dispMag > 0.1) {
         const sStart = toScreen(t1Waypoints[0]);
         const sCurr = toScreen(stats.currentPos);
         drawArrow(ctx, sStart.x, sStart.y, sCurr.x, sCurr.y, '#22d3ee', 4.5, 16);
-
-        if (!quizMode) {
-          drawPillLabel(ctx, `s = ${stats.dispMag.toFixed(1)} m`, (sStart.x + sCurr.x) / 2, (sStart.y + sCurr.y) / 2 - 15, 'rgba(6, 182, 212, 0.25)', '#67e8f9', 'rgba(34, 211, 238, 0.6)');
-        }
       }
 
       // Moving Walker Marker
@@ -886,6 +875,30 @@
         ctx.strokeStyle = '#22d3ee';
         ctx.stroke();
         ctx.restore();
+      }
+
+      // TOP LAYER: Labels drawn last so they are NEVER obscured by paths, waypoints, or markers
+      if (t1Waypoints.length > 0) {
+        const s0 = toScreen(t1Waypoints[0]);
+        drawPillLabel(ctx, 'START', s0.x, s0.y + 22, 'rgba(15, 23, 42, 0.95)', '#6ee7b7', 'rgba(52, 211, 153, 0.7)');
+
+        if (t1Waypoints.length > 1) {
+          const sCurr = toScreen(stats.currentPos);
+          if (stats.dispMag <= 0.1) {
+            // Keep s = 0.0 m badge permanently visible above START when loop closes
+            const zeroText = quizMode ? 's = ?' : 's = 0.0 m (Closed loop)';
+            drawPillLabel(ctx, zeroText, s0.x, s0.y - 24, 'rgba(15, 23, 42, 0.96)', '#67e8f9', 'rgba(34, 211, 238, 0.85)');
+          } else {
+            // Offset perpendicular to displacement line so it stays clear of endpoints
+            const dx = sCurr.x - s0.x;
+            const dy = sCurr.y - s0.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const perpX = (dy / len) * 20;
+            const perpY = (-dx / len) * 20;
+            const dispText = quizMode ? 's = ?' : `s = ${stats.dispMag.toFixed(1)} m`;
+            drawPillLabel(ctx, dispText, (s0.x + sCurr.x) / 2 + perpX, (s0.y + sCurr.y) / 2 + perpY, 'rgba(15, 23, 42, 0.96)', '#67e8f9', 'rgba(34, 211, 238, 0.85)');
+          }
+        }
       }
     }
 
@@ -907,10 +920,22 @@
       const onDown = (e) => {
         const { gx, gy, px, py, cx, cy } = getGridCoord(e);
         if (!t1CustomTrack400) {
-          for (let i = 0; i < t1Waypoints.length; i++) {
+          for (let i = t1Waypoints.length - 1; i >= 0; i--) {
             const sx = cx + t1Waypoints[i].x * t1GridPx;
             const sy = cy - t1Waypoints[i].y * t1GridPx;
             if (Math.hypot(px - sx, py - sy) < 18) {
+              // If user clicks START when >= 2 waypoints exist, place a closing waypoint directly on START
+              if (i === 0 && t1Waypoints.length >= 2) {
+                const last = t1Waypoints[t1Waypoints.length - 1];
+                if (last.x !== t1Waypoints[0].x || last.y !== t1Waypoints[0].y) {
+                  t1Waypoints.push({ x: t1Waypoints[0].x, y: t1Waypoints[0].y });
+                  t1Progress = 1.0;
+                  t1Animating = false;
+                  updateTab1Telemetry();
+                  drawTab1();
+                  return;
+                }
+              }
               t1DraggingIdx = i;
               return;
             }
@@ -919,7 +944,7 @@
         if (t1CustomTrack400) {
           t1CustomTrack400 = false;
           t1Waypoints = [{ x: gx, y: gy }];
-        } else if (t1Waypoints.length < 14) {
+        } else if (t1Waypoints.length < 16) {
           t1Waypoints.push({ x: gx, y: gy });
         }
         t1Progress = 1.0;
@@ -954,33 +979,7 @@
     // =========================================================================
     let t2A = 40, t2B = 30, t2Max = 120;
     let t2Geom = 'head';
-    let t2Context = 'force';
     let t2Dragging = null;
-
-    const t2Meta = {
-      force: { labelA: 'Horizontal Force A', labelB: 'Vertical Force B', symA: 'A', symB: 'B', unit: 'N', max: 120, step: 1 },
-      boat: { labelA: 'River Current Velocity', labelB: 'Boat Velocity Across', symA: 'vᵣ', symB: 'vᵦ', unit: 'm s⁻¹', max: 20, step: 0.5 },
-      vel: { labelA: 'Horizontal Velocity', labelB: 'Vertical Velocity', symA: 'vₓ', symB: 'vᵧ', unit: 'm s⁻¹', max: 30, step: 0.5 }
-    };
-
-    function setTab2Preset(ctxKey, a, b) {
-      t2Context = ctxKey;
-      const meta = t2Meta[ctxKey];
-      t2Max = meta.max;
-      t2A = a;
-      t2B = b;
-
-      const sA = document.getElementById('t2-slider-a');
-      const sB = document.getElementById('t2-slider-b');
-      sA.max = meta.max; sA.min = meta.step; sA.step = meta.step; sA.value = a;
-      sB.max = meta.max; sB.min = meta.step; sB.step = meta.step; sB.value = b;
-
-      document.getElementById('t2-label-a').textContent = meta.labelA;
-      document.getElementById('t2-label-b').textContent = meta.labelB;
-
-      updateTab2Math();
-      drawTab2();
-    }
 
     function setTab2Geometry(mode) {
       t2Geom = mode;
@@ -1004,32 +1003,29 @@
     }
 
     function updateTab2Math() {
-      const meta = t2Meta[t2Context];
-      const u = meta.unit;
-      document.getElementById('t2-val-a').textContent = `${t2A} ${u}`;
-      document.getElementById('t2-val-b').textContent = `${t2B} ${u}`;
+      document.getElementById('t2-val-a').textContent = `${t2A} N`;
+      document.getElementById('t2-val-b').textContent = `${t2B} N`;
 
-      const aSq = Number((t2A * t2A).toFixed(2));
-      const bSq = Number((t2B * t2B).toFixed(2));
-      const sumSq = Number((aSq + bSq).toFixed(2));
+      const aSq = t2A * t2A;
+      const bSq = t2B * t2B;
+      const sumSq = aSq + bSq;
       const R = Math.hypot(t2A, t2B);
       const ratio = t2B / t2A;
       const theta = (Math.atan2(t2B, t2A) * 180) / Math.PI;
 
       document.getElementById('t2-math-eq1').innerHTML = `R = &radic;(A&sup2; + B&sup2;) = &radic;(${t2A}&sup2; + ${t2B}&sup2;)`;
       document.getElementById('t2-math-sub1').innerHTML = `R = &radic;(${aSq} + ${bSq}) = &radic;${sumSq}`;
-      document.getElementById('t2-math-res1').textContent = quizMode ? `R = ??? ${u}` : `R = ${R.toFixed(1)} ${u}`;
+      document.getElementById('t2-math-res1').textContent = quizMode ? 'R = ??? N' : `R = ${R.toFixed(1)} N`;
 
       document.getElementById('t2-frac-num').textContent = t2B;
       document.getElementById('t2-frac-den').textContent = t2A;
       document.getElementById('t2-tan-dec').textContent = `= ${ratio.toFixed(3)}`;
-      document.getElementById('t2-math-res2').textContent = quizMode ? `θ = ???°` : `θ = ${theta.toFixed(1)}°`;
+      document.getElementById('t2-math-res2').textContent = quizMode ? 'θ = ???°' : `θ = ${theta.toFixed(1)}°`;
     }
 
     function drawTab2() {
       const canvas = document.getElementById('canvas-1');
       const { ctx, width, height } = setupHiDPICanvas(canvas);
-      const meta = t2Meta[t2Context];
 
       ctx.fillStyle = '#090d16';
       ctx.fillRect(0, 0, width, height);
@@ -1084,21 +1080,21 @@
 
       // Vector A (Cyan)
       drawArrow(ctx, originX, originY, ax, ay, '#22d3ee', 4.5, 16);
-      drawPillLabel(ctx, `${meta.symA} = ${t2A} ${meta.unit}`, (originX + ax) / 2, originY + 22, 'rgba(6, 182, 212, 0.2)', '#67e8f9', 'rgba(34, 211, 238, 0.5)');
+      drawPillLabel(ctx, `A = ${t2A} N`, (originX + ax) / 2, originY + 22, 'rgba(6, 182, 212, 0.2)', '#67e8f9', 'rgba(34, 211, 238, 0.5)');
 
       // Vector B (Emerald)
       if (t2Geom === 'tail') {
         drawArrow(ctx, originX, originY, bx, by, '#34d399', 4.5, 16);
-        drawPillLabel(ctx, `${meta.symB} = ${t2B} ${meta.unit}`, originX - 45, (originY + by) / 2, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+        drawPillLabel(ctx, `B = ${t2B} N`, originX - 45, (originY + by) / 2, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
       } else {
         drawArrow(ctx, ax, ay, rx, ry, '#34d399', 4.5, 16);
-        drawPillLabel(ctx, `${meta.symB} = ${t2B} ${meta.unit}`, ax + 50, (ay + ry) / 2, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+        drawPillLabel(ctx, `B = ${t2B} N`, ax + 50, (ay + ry) / 2, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
       }
 
       // Resultant R (Rose)
       drawArrow(ctx, originX, originY, rx, ry, '#fb7185', 5, 18);
       const R = Math.hypot(t2A, t2B);
-      const resLabel = quizMode ? 'R = ?' : `R = ${R.toFixed(1)} ${meta.unit}`;
+      const resLabel = quizMode ? 'R = ?' : `R = ${R.toFixed(1)} N`;
       drawPillLabel(ctx, resLabel, (originX + rx) / 2 - 25, (originY + ry) / 2 - 16, 'rgba(244, 63, 94, 0.22)', '#fda4af', 'rgba(251, 113, 133, 0.6)');
 
       // Angle Arc
@@ -1140,25 +1136,35 @@
       };
 
       const onMove = (e) => {
-        if (!t2Dragging || !canvas._handles) return;
-        e.preventDefault();
         const p = getPos(e);
+        if (!t2Dragging) {
+          if (canvas._handles && (
+            Math.hypot(p.x - canvas._handles.tipA.x, p.y - canvas._handles.tipA.y) < 24 ||
+            Math.hypot(p.x - canvas._handles.tipB.x, p.y - canvas._handles.tipB.y) < 24
+          )) {
+            canvas.style.cursor = 'grab';
+          } else {
+            canvas.style.cursor = 'default';
+          }
+          return;
+        }
+        canvas.style.cursor = 'grabbing';
+        e.preventDefault();
         const { originX, originY, scale } = canvas._handles;
-        const meta = t2Meta[t2Context];
         if (t2Dragging === 'A') {
-          const raw = Math.round(((p.x - originX) / scale) / meta.step) * meta.step;
-          t2A = Math.max(meta.step, Math.min(meta.max, raw));
+          const raw = Math.round((p.x - originX) / scale);
+          t2A = Math.max(5, Math.min(t2Max, raw));
           document.getElementById('t2-slider-a').value = t2A;
         } else {
-          const raw = Math.round(((originY - p.y) / scale) / meta.step) * meta.step;
-          t2B = Math.max(meta.step, Math.min(meta.max, raw));
+          const raw = Math.round((originY - p.y) / scale);
+          t2B = Math.max(5, Math.min(t2Max, raw));
           document.getElementById('t2-slider-b').value = t2B;
         }
         updateTab2Math();
         drawTab2();
       };
 
-      const onUp = () => { t2Dragging = null; };
+      const onUp = () => { t2Dragging = null; canvas.style.cursor = 'default'; };
       canvas.addEventListener('mousedown', onDown);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
@@ -1168,14 +1174,14 @@
     }
 
     // =========================================================================
-    // TAB 3: SCALE DRAWING (NON-90° ANGLES)
+    // TAB 3: SCALE DRAWING (NON-90° ANGLES + ROTATABLE PROTRACTOR)
     // =========================================================================
     let t3MagA = 50, t3AngA = 15;
     let t3MagB = 40, t3AngB = 75;
     let t3SlideT = 0, t3SlideTarget = 0;
     let t3ShowRuler = false, t3ShowProtractor = false;
     let rulerState = { x: 110, y: 90, angle: 0 };
-    let protractorState = { x: 200, y: 240 };
+    let protractorState = { x: 220, y: 260, angle: 0 };
     let t3DragTarget = null;
     let t3DragOffset = { x: 0, y: 0 };
     const t3CmPx = 40; // 40 px = 1 cm = 10 N
@@ -1326,7 +1332,7 @@
       ctx.fillStyle = '#f8fafc';
       ctx.beginPath(); ctx.arc(originX, originY, 4.5, 0, Math.PI * 2); ctx.fill();
 
-      if (t3ShowProtractor) drawVirtualProtractor(ctx, protractorState.x, protractorState.y);
+      if (t3ShowProtractor) drawVirtualProtractor(ctx, protractorState.x, protractorState.y, protractorState.angle);
       if (t3ShowRuler) drawVirtualRuler(ctx, rulerState.x, rulerState.y, rulerState.angle);
 
       canvas._t3Handles = { originX, originY, tipA: { x: tipAX, y: tipAY }, tipB: { x: tipBX, y: tipBY }, tailB: { x: tailBX, y: tailBY } };
@@ -1348,7 +1354,7 @@
       ctx.stroke();
 
       ctx.fillStyle = '#ecfeff';
-      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.font = '700 10px Inter, Arial, sans-serif';
       ctx.textAlign = 'center';
       for (let mm = 0; mm <= 110; mm++) {
         const tx = (mm / 10) * t3CmPx;
@@ -1370,35 +1376,61 @@
       ctx.restore();
     }
 
-    function drawVirtualProtractor(ctx, cx, cy) {
-      const r = 115;
+    function drawVirtualProtractor(ctx, cx, cy, angle) {
+      const r = 130;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.15)';
-      ctx.strokeStyle = 'rgba(252, 211, 77, 0.9)';
-      ctx.lineWidth = 1.5;
+      ctx.rotate(angle);
+
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.strokeStyle = 'rgba(252, 211, 77, 0.95)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
 
+      // Origin crosshairs
       ctx.beginPath();
-      ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
-      ctx.moveTo(0, -10); ctx.lineTo(0, 4);
+      ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+      ctx.moveTo(0, -12); ctx.lineTo(0, 5);
       ctx.stroke();
 
+      // Clean sans-serif font so 0s never look like 8s
       ctx.fillStyle = '#fef3c7';
-      ctx.font = '600 9px "JetBrains Mono", monospace';
+      ctx.font = '700 11px Inter, Arial, Helvetica, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+
       for (let deg = 0; deg <= 180; deg += 5) {
         const rad = (-deg * Math.PI) / 180;
         const isMajor = deg % 30 === 0;
         const isTen = deg % 10 === 0;
-        const innerR = isMajor ? r - 14 : isTen ? r - 9 : r - 5;
+        const innerR = isMajor ? r - 15 : isTen ? r - 10 : r - 5;
         ctx.beginPath();
         ctx.moveTo(Math.cos(rad) * innerR, Math.sin(rad) * innerR);
         ctx.lineTo(Math.cos(rad) * r, Math.sin(rad) * r);
         ctx.stroke();
-        if (isMajor) ctx.fillText(`${deg}°`, Math.cos(rad) * (r - 23), Math.sin(rad) * (r - 23));
+        if (isMajor) {
+          const tx = Math.cos(rad) * (r - 27);
+          const ty = Math.sin(rad) * (r - 27);
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.rotate(rad + Math.PI / 2);
+          ctx.fillText(`${deg}°`, 0, 0);
+          ctx.restore();
+        }
       }
+
+      // Gold rotation handle at top rim (90° mark)
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -r - 12, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#090d16';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('↻', 0, -r - 11.5);
+
       ctx.restore();
     }
 
@@ -1430,9 +1462,20 @@
           }
         }
         if (t3ShowProtractor) {
+          const r = 130;
+          // Handle is at local (0, -r - 12)
+          const rotX = protractorState.x + (r + 12) * Math.sin(protractorState.angle);
+          const rotY = protractorState.y - (r + 12) * Math.cos(protractorState.angle);
+          if (Math.hypot(p.x - rotX, p.y - rotY) < 20) {
+            t3DragTarget = 'prot-rot';
+            return;
+          }
+
           const dx = p.x - protractorState.x;
           const dy = p.y - protractorState.y;
-          if (dy <= 10 && dy >= -115 && Math.hypot(dx, dy) <= 120) {
+          const lx = dx * Math.cos(-protractorState.angle) - dy * Math.sin(-protractorState.angle);
+          const ly = dx * Math.sin(-protractorState.angle) + dy * Math.cos(-protractorState.angle);
+          if (ly <= 10 && ly >= -r && Math.hypot(lx, ly) <= r + 5) {
             t3DragTarget = 'prot-move';
             t3DragOffset = { x: dx, y: dy };
             return;
@@ -1446,9 +1489,32 @@
       };
 
       const onMove = (e) => {
-        if (!t3DragTarget) return;
-        e.preventDefault();
         const p = getPos(e);
+        if (!t3DragTarget) {
+          let hover = false;
+          if (t3ShowRuler) {
+            const rulerLen = 11 * t3CmPx;
+            const dx = p.x - rulerState.x, dy = p.y - rulerState.y;
+            const lx = dx * Math.cos(-rulerState.angle) - dy * Math.sin(-rulerState.angle);
+            const ly = dx * Math.sin(-rulerState.angle) + dy * Math.cos(-rulerState.angle);
+            if (lx >= -10 && lx <= rulerLen + 26 && ly >= 0 && ly <= 40) hover = true;
+          }
+          if (t3ShowProtractor) {
+            const r = 130;
+            const rotX = protractorState.x + (r + 12) * Math.sin(protractorState.angle);
+            const rotY = protractorState.y - (r + 12) * Math.cos(protractorState.angle);
+            if (Math.hypot(p.x - rotX, p.y - rotY) < 20 || Math.hypot(p.x - protractorState.x, p.y - protractorState.y) < r) hover = true;
+          }
+          if (canvas._t3Handles) {
+            const { tipA, tipB } = canvas._t3Handles;
+            if (Math.hypot(p.x - tipB.x, p.y - tipB.y) < 22 || Math.hypot(p.x - tipA.x, p.y - tipA.y) < 22) hover = true;
+          }
+          canvas.style.cursor = hover ? 'grab' : 'default';
+          return;
+        }
+
+        canvas.style.cursor = 'grabbing';
+        e.preventDefault();
         if (t3DragTarget === 'ruler-move') {
           rulerState.x = p.x - t3DragOffset.x;
           rulerState.y = p.y - t3DragOffset.y;
@@ -1459,6 +1525,9 @@
         } else if (t3DragTarget === 'prot-move') {
           protractorState.x = p.x - t3DragOffset.x;
           protractorState.y = p.y - t3DragOffset.y;
+          drawTab3();
+        } else if (t3DragTarget === 'prot-rot') {
+          protractorState.angle = Math.atan2(p.y - protractorState.y, p.x - protractorState.x) + Math.PI / 2;
           drawTab3();
         } else if (t3DragTarget === 'tipA' && canvas._t3Handles) {
           const { originX, originY } = canvas._t3Handles;
@@ -1479,7 +1548,7 @@
         }
       };
 
-      const onUp = () => { t3DragTarget = null; };
+      const onUp = () => { t3DragTarget = null; canvas.style.cursor = 'default'; };
       canvas.addEventListener('mousedown', onDown);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
@@ -1489,21 +1558,24 @@
     }
 
     // =========================================================================
-    // TAB 4: RESOLVING VECTORS
+    // TAB 4: RESOLVING VECTORS (UP TO 250N + INTERACTIVE INCLINED PLANE)
     // =========================================================================
     let t4Mode = 'standard';
-    let t4Mag = 100;
+    let t4Mag = 180;
     let t4Ang = 30;
-    let t4Dragging = false;
+    let t4SlopePos = 0.55; // 0.20 to 0.88 along ramp
+    let t4DragTarget = null; // 'std-tip', 'slope-tip', 'slope-weight', 'slope-block'
 
     function setTab4Mode(mode) {
       t4Mode = mode;
       const stdBtn = document.getElementById('t4-mode-standard');
       const slpBtn = document.getElementById('t4-mode-slope');
+      const posWrap = document.getElementById('t4-slope-pos-wrap');
 
       if (mode === 'standard') {
         stdBtn.className = 'py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition';
         slpBtn.className = 'py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+        posWrap.classList.add('hidden');
         document.getElementById('t4-mag-label').textContent = 'Force Magnitude (F)';
         document.getElementById('t4-ang-label').textContent = 'Angle θ to Horizontal';
         document.getElementById('t4-canvas-hint').innerHTML = 'Drag the <span class="text-rose-400 font-bold">Force vector tip</span> or adjust sliders to resolve into perpendicular components.';
@@ -1511,9 +1583,14 @@
       } else {
         slpBtn.className = 'py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition';
         stdBtn.className = 'py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+        posWrap.classList.remove('hidden');
+        if (t4Ang < 10) {
+          t4Ang = 30;
+          document.getElementById('t4-slider-ang').value = 30;
+        }
         document.getElementById('t4-mag-label').textContent = 'Object Weight (W = mg)';
         document.getElementById('t4-ang-label').textContent = 'Slope Angle (θ)';
-        document.getElementById('t4-canvas-hint').innerHTML = 'Adjust <span class="text-cyan-400 font-bold">Slope Angle &theta;</span> to resolve Weight W perpendicular (<span class="text-emerald-400 font-mono">W cos&theta;</span>) and parallel (<span class="text-amber-400 font-mono">W sin&theta;</span>) to the ramp.';
+        document.getElementById('t4-canvas-hint').innerHTML = 'Drag the <span class="text-slate-200 font-bold">block</span> along the ramp, the <span class="text-cyan-400 font-bold">ramp tip</span> for &theta;, or the <span class="text-rose-400 font-bold">W arrowhead</span> for weight.';
         document.getElementById('t4-exam-note').innerHTML = '<strong class="text-amber-300">Exam Classic:</strong> Normal into slope = <strong class="text-emerald-400 font-mono">W cos(&theta;)</strong>; accelerating down slope = <strong class="text-amber-400 font-mono">W sin(&theta;)</strong>.';
       }
       updateTab4Math();
@@ -1531,6 +1608,7 @@
     function onTab4Input() {
       t4Mag = Number(document.getElementById('t4-slider-mag').value);
       t4Ang = Number(document.getElementById('t4-slider-ang').value);
+      t4SlopePos = Number(document.getElementById('t4-slider-pos').value) / 100;
       updateTab4Math();
       drawTab4();
     }
@@ -1538,6 +1616,7 @@
     function updateTab4Math() {
       document.getElementById('t4-mag-val').textContent = `${t4Mag} N`;
       document.getElementById('t4-ang-val').textContent = `${t4Ang}°`;
+      document.getElementById('t4-pos-val').textContent = `${Math.round(t4SlopePos * 100)}%`;
 
       const rad = (t4Ang * Math.PI) / 180;
       const cCos = t4Mag * Math.cos(rad);
@@ -1570,9 +1649,9 @@
       ctx.fillRect(0, 0, width, height);
 
       if (t4Mode === 'standard') {
-        const scale = Math.max(1.5, Math.min((width - 140) / 165, (height - 115) / 165));
-        const originX = Math.max(75, width * 0.2);
-        const originY = height - Math.max(60, height * 0.17);
+        const scale = Math.max(1.2, Math.min((width - 130) / 260, (height - 110) / 260));
+        const originX = Math.max(75, width * 0.18);
+        const originY = height - Math.max(60, height * 0.16);
 
         const step = 25 * scale;
         ctx.strokeStyle = 'rgba(51, 65, 85, 0.32)';
@@ -1636,13 +1715,13 @@
           ctx.fillText(`θ=${t4Ang}°`, originX + arcR + 10, originY - 8);
           ctx.restore();
         }
-        canvas._t4Handle = { originX, originY, scale, tipX, tipY };
+        canvas._t4Handles = { mode: 'standard', originX, originY, scale, tipX, tipY };
       } else {
         // INCLINED PLANE MODE
         const rad = (t4Ang * Math.PI) / 180;
-        const rampLen = Math.min(width * 0.68, 430);
-        const baseLeftX = (width - rampLen) / 2;
-        const baseY = height - 55;
+        const rampLen = Math.min(width * 0.72, height * 0.78);
+        const baseLeftX = Math.max(60, (width - rampLen * 0.85) / 2);
+        const baseY = height - 48;
         const rampTopX = baseLeftX + rampLen * Math.cos(rad);
         const rampTopY = baseY - rampLen * Math.sin(rad);
 
@@ -1658,6 +1737,15 @@
         ctx.fill();
         ctx.stroke();
 
+        // Draggable ramp tip handle
+        ctx.fillStyle = '#22d3ee';
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rampTopX, rampTopY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
         if (t4Ang > 2) {
           ctx.strokeStyle = '#22d3ee';
           ctx.lineWidth = 2;
@@ -1668,7 +1756,7 @@
         }
         ctx.restore();
 
-        const midDist = rampLen * 0.52;
+        const midDist = rampLen * t4SlopePos;
         const contactX = baseLeftX + midDist * Math.cos(rad);
         const contactY = baseY - midDist * Math.sin(rad);
         const bw = 60, bh = 38;
@@ -1684,7 +1772,7 @@
 
         const comX = contactX - (bh / 2) * Math.sin(rad);
         const comY = contactY - (bh / 2) * Math.cos(rad);
-        const wScale = Math.max(1.1, Math.min(1.75, (height * 0.44) / 150));
+        const wScale = Math.max(0.85, Math.min(1.4, (height * 0.48) / 250));
         const wPx = t4Mag * wScale;
 
         const wTipX = comX, wTipY = comY + wPx;
@@ -1708,11 +1796,11 @@
 
         // W_perp (Emerald)
         drawArrow(ctx, comX, comY, perpTipX, perpTipY, '#34d399', 4, 14);
-        drawPillLabel(ctx, quizMode ? 'W cos θ' : `W⊥ = ${wPerpMag.toFixed(1)} N`, perpTipX + 46, perpTipY + 10, 'rgba(16, 185, 129, 0.22)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+        drawPillLabel(ctx, quizMode ? 'W cos θ' : `W⊥ = ${wPerpMag.toFixed(1)} N`, perpTipX + 48, perpTipY + 10, 'rgba(16, 185, 129, 0.22)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
 
         // W_parallel (Amber)
         drawArrow(ctx, comX, comY, paraTipX, paraTipY, '#fbbf24', 4, 14);
-        drawPillLabel(ctx, quizMode ? 'W sin θ' : `W∥ = ${wParaMag.toFixed(1)} N`, paraTipX - 46, paraTipY + 8, 'rgba(245, 158, 11, 0.22)', '#fcd34d', 'rgba(251, 191, 36, 0.5)');
+        drawPillLabel(ctx, quizMode ? 'W sin θ' : `W∥ = ${wParaMag.toFixed(1)} N`, paraTipX - 48, paraTipY + 8, 'rgba(245, 158, 11, 0.22)', '#fcd34d', 'rgba(251, 191, 36, 0.5)');
 
         // Weight W (Rose)
         drawArrow(ctx, comX, comY, wTipX, wTipY, '#fb7185', 4.8, 17);
@@ -1731,7 +1819,12 @@
 
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath(); ctx.arc(comX, comY, 4.5, 0, Math.PI * 2); ctx.fill();
-        canvas._t4Handle = null;
+
+        canvas._t4Handles = {
+          mode: 'slope',
+          baseLeftX, baseY, rampLen, rampTopX, rampTopY,
+          comX, comY, wTipX, wTipY, wScale
+        };
       }
     }
 
@@ -1745,26 +1838,70 @@
       };
 
       const onDown = (e) => {
-        if (t4Mode !== 'standard' || !canvas._t4Handle) return;
+        if (!canvas._t4Handles) return;
         const p = getPos(e);
-        if (Math.hypot(p.x - canvas._t4Handle.tipX, p.y - canvas._t4Handle.tipY) < 25) t4Dragging = true;
+        const h = canvas._t4Handles;
+        if (h.mode === 'standard') {
+          if (Math.hypot(p.x - h.tipX, p.y - h.tipY) < 25) t4DragTarget = 'std-tip';
+        } else {
+          if (Math.hypot(p.x - h.wTipX, p.y - h.wTipY) < 22) t4DragTarget = 'slope-weight';
+          else if (Math.hypot(p.x - h.rampTopX, p.y - h.rampTopY) < 22) t4DragTarget = 'slope-tip';
+          else if (Math.hypot(p.x - h.comX, p.y - h.comY) < 34) t4DragTarget = 'slope-block';
+        }
       };
 
       const onMove = (e) => {
-        if (!t4Dragging || !canvas._t4Handle) return;
-        e.preventDefault();
         const p = getPos(e);
-        const { originX, originY, scale } = canvas._t4Handle;
-        const dx = Math.max(0, p.x - originX);
-        const dy = Math.max(0, originY - p.y);
-        t4Mag = Math.max(20, Math.min(150, Math.round(Math.hypot(dx, dy) / scale / 5) * 5));
-        t4Ang = Math.max(0, Math.min(85, Math.round((Math.atan2(dy, dx) * 180) / Math.PI)));
-        document.getElementById('t4-slider-mag').value = t4Mag;
-        document.getElementById('t4-slider-ang').value = t4Ang;
-        onTab4Input();
+        const h = canvas._t4Handles;
+
+        if (!t4DragTarget) {
+          let hover = false;
+          if (h) {
+            if (h.mode === 'standard' && Math.hypot(p.x - h.tipX, p.y - h.tipY) < 25) hover = true;
+            if (h.mode === 'slope' && (
+              Math.hypot(p.x - h.wTipX, p.y - h.wTipY) < 22 ||
+              Math.hypot(p.x - h.rampTopX, p.y - h.rampTopY) < 22 ||
+              Math.hypot(p.x - h.comX, p.y - h.comY) < 34
+            )) hover = true;
+          }
+          canvas.style.cursor = hover ? 'grab' : 'default';
+          return;
+        }
+
+        canvas.style.cursor = 'grabbing';
+        e.preventDefault();
+
+        if (t4DragTarget === 'std-tip' && h.mode === 'standard') {
+          const dx = Math.max(0, p.x - h.originX);
+          const dy = Math.max(0, h.originY - p.y);
+          t4Mag = Math.max(20, Math.min(250, Math.round(Math.hypot(dx, dy) / h.scale / 5) * 5));
+          t4Ang = Math.max(0, Math.min(85, Math.round((Math.atan2(dy, dx) * 180) / Math.PI)));
+          document.getElementById('t4-slider-mag').value = t4Mag;
+          document.getElementById('t4-slider-ang').value = t4Ang;
+          onTab4Input();
+        } else if (t4DragTarget === 'slope-tip' && h.mode === 'slope') {
+          const dx = Math.max(10, p.x - h.baseLeftX);
+          const dy = Math.max(10, h.baseY - p.y);
+          t4Ang = Math.max(10, Math.min(75, Math.round((Math.atan2(dy, dx) * 180) / Math.PI)));
+          document.getElementById('t4-slider-ang').value = t4Ang;
+          onTab4Input();
+        } else if (t4DragTarget === 'slope-weight' && h.mode === 'slope') {
+          const dy = Math.max(20, p.y - h.comY);
+          t4Mag = Math.max(20, Math.min(250, Math.round(dy / h.wScale / 5) * 5));
+          document.getElementById('t4-slider-mag').value = t4Mag;
+          onTab4Input();
+        } else if (t4DragTarget === 'slope-block' && h.mode === 'slope') {
+          const vx = h.rampTopX - h.baseLeftX;
+          const vy = h.rampTopY - h.baseY;
+          const lenSq = vx * vx + vy * vy;
+          const t = ((p.x - h.baseLeftX) * vx + (p.y - h.baseY) * vy) / lenSq;
+          t4SlopePos = Math.max(0.20, Math.min(0.88, t));
+          document.getElementById('t4-slider-pos').value = Math.round(t4SlopePos * 100);
+          onTab4Input();
+        }
       };
 
-      const onUp = () => { t4Dragging = false; };
+      const onUp = () => { t4DragTarget = null; canvas.style.cursor = 'default'; };
       canvas.addEventListener('mousedown', onDown);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
