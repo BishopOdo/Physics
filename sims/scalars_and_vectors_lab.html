@@ -1,448 +1,1831 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A-Level Physics Simulations</title>
+  <title>A-Level Physics: Scalars & Vectors</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              950: '#090d16',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-    }
-
-    * {
-      box-sizing: border-box;
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
       margin: 0;
       padding: 0;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
     }
-
-    /* --- MENU VIEW --- */
-    #menu-view {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.5rem;
-    }
-
-    h1 {
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      color: var(--text-muted);
-      margin-top: 0.35rem;
-      font-size: 0.95rem;
-    }
-
-    .search-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      width: 260px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .search-box:focus {
-      border-color: var(--accent);
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .filter-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.45rem 0.95rem;
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
+      background: #334155;
     }
-
-    .filter-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #22d3ee;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
     }
-
-    .filter-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.35rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .topic-badge {
-      display: inline-block;
-      align-self: flex-start;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      margin-bottom: 0.75rem;
-    }
-
-    .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 0.5rem;
-      line-height: 1.3;
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
-      margin-bottom: 1.25rem;
-    }
-
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 0.85rem;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 3rem;
-      color: var(--text-muted);
-      background: var(--surface);
-      border-radius: 12px;
-      border: 1px dashed var(--border);
-    }
-
-    /* --- FULLSCREEN SIM VIEW WITH DEDICATED BOTTOM BAR --- */
-    #player-view {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #090d16;
-      z-index: 100;
-      flex-direction: column;
-    }
-
-    #sim-frame {
-      flex: 1;
-      width: 100%;
-      min-height: 0;
-      border: none;
+    input[type="range"].accent-emerald::-webkit-slider-thumb { background-color: #34d399; }
+    input[type="range"].accent-amber::-webkit-slider-thumb { background-color: #fbbf24; }
+    input[type="range"].accent-rose::-webkit-slider-thumb { background-color: #fb7185; }
+    canvas {
+      touch-action: none;
       display: block;
     }
-
-    .bottom-bar {
-      height: 38px;
-      flex-shrink: 0;
-      background: #0f172a;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      gap: 12px;
-    }
-
-    .bar-title {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .pill-btn {
-      background: var(--surface);
-      color: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 0.28rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+    .math-frac {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.35rem;
-      transition: border-color 0.15s, background 0.15s;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.1;
     }
-
-    .pill-btn:hover {
-      border-color: var(--accent);
-      background: var(--surface-hover);
+    .math-frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .math-frac > span:last-child {
+      padding: 1px 4px 0;
     }
   </style>
 </head>
-<body>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-lab-950 text-slate-100">
 
-  <!-- LAUNCHER MENU -->
-  <div id="menu-view">
-    <header>
-      <div>
-        <h1>A-Level Physics Interactive Demos</h1>
-        <p class="subtitle">Select a simulation below to launch full-screen classroom view</p>
+  <!-- ======================================================================= -->
+  <!-- COMPACT SINGLE-ROW TOP BAR (~44px HEIGHT)                               -->
+  <!-- ======================================================================= -->
+  <header class="h-[44px] shrink-0 bg-lab-900 border-b border-slate-800 px-3 flex items-center justify-between gap-2 z-20">
+    <!-- Title -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 20L20 4m0 0h-7m7 0v7" />
+        </svg>
       </div>
-      <input
-        type="search"
-        id="search-input"
-        class="search-box"
-        placeholder="Search topics or demos..."
-        aria-label="Search simulations"
-      />
-    </header>
-
-    <div id="filter-bar" class="filter-bar"></div>
-    <main id="sim-grid" class="grid"></main>
-  </div>
-
-  <!-- FULLSCREEN SIMULATION PLAYER -->
-  <div id="player-view">
-    <iframe id="sim-frame" title="Physics Simulation"></iframe>
-    <div class="bottom-bar">
-      <button id="back-btn" class="pill-btn" title="Return to simulation menu">
-        ← All Simulations
-      </button>
-      <span id="active-sim-title" class="bar-title"></span>
-      <button id="fullscreen-btn" class="pill-btn" title="Toggle browser fullscreen">
-        ⛶ Fullscreen
-      </button>
+      <span class="font-bold text-sm sm:text-base tracking-tight text-white whitespace-nowrap">A-Level Physics: Scalars &amp; Vectors</span>
     </div>
-  </div>
+
+    <!-- 4 Navigation Tabs -->
+    <nav class="flex items-center gap-1 bg-lab-950 p-1 rounded-lg border border-slate-800" role="tablist">
+      <button onclick="switchTab(0)" id="tab-btn-0" class="px-2.5 py-1 rounded text-xs font-semibold transition bg-cyan-400 text-slate-950 whitespace-nowrap">
+        1. Scalars vs Vectors
+      </button>
+      <button onclick="switchTab(1)" id="tab-btn-1" class="px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+        2. Right-Angle Addition
+      </button>
+      <button onclick="switchTab(2)" id="tab-btn-2" class="px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+        3. Scale Drawing
+      </button>
+      <button onclick="switchTab(3)" id="tab-btn-3" class="px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+        4. Resolving Vectors
+      </button>
+    </nav>
+
+    <!-- Quiz Mode Toggle Switch -->
+    <button id="quizToggleBtn" onclick="toggleQuizMode()" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 whitespace-nowrap">
+      <span id="quizIcon">👁️</span>
+      <span id="quizLabel">Quiz Mode (Hide Answers): OFF</span>
+    </button>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN WORKSPACE (REMAINING VIEWPORT HEIGHT, SIDE-BY-SIDE SPLIT)          -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 min-h-0 w-full overflow-hidden p-2">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: SCALARS VS. VECTORS                                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-0" class="tab-panel h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Interactive Grid Canvas (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-0">
+          <canvas id="canvas-0" class="w-full h-full cursor-crosshair"></canvas>
+
+          <!-- Top-Left Compact Legend Overlay -->
+          <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] space-y-1 pointer-events-none">
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-amber-400 inline-block"></span>
+              <span class="font-bold text-amber-300">Distance (Scalar):</span>
+              <span class="text-slate-300">Total path length</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-0.5 bg-cyan-400 inline-block"></span>
+              <span class="font-bold text-cyan-300">Displacement (Vector):</span>
+              <span class="text-slate-300">Straight line + bearing</span>
+            </div>
+            <div class="text-[10px] text-slate-400 pt-0.5 border-t border-slate-800">
+              Click grid to add waypoints &bull; Drag nodes to move &bull; 1 sq = 10 m
+            </div>
+          </div>
+
+          <!-- Bottom-Left Replay Button -->
+          <button onclick="replayTab1Motion()" class="absolute bottom-2.5 left-2.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-lg transition">
+            ▶ Replay Motion
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Presets, Live Comparison & Interactive Quiz Cards (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Quick Route Presets -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Journey Presets</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="setTab1Preset('lshape')" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">L-Shape Walk</button>
+            <button onclick="setTab1Preset('roundabout')" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Roundabout (0 Disp.)</button>
+            <button onclick="setTab1Preset('track400')" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">400m Track Lap</button>
+            <button onclick="clearTab1Waypoints()" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">Clear Grid</button>
+          </div>
+        </div>
+
+        <!-- Live Distance vs Displacement Readout -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 grid grid-cols-2 gap-2">
+          <div class="bg-lab-950 p-2 rounded-lg border border-amber-500/30">
+            <div class="text-[10px] font-bold uppercase text-amber-400">Scalar: Distance</div>
+            <div id="t1-distance" class="text-lg font-mono font-bold text-white leading-tight mt-0.5">140.0 m</div>
+            <div class="text-[10px] text-slate-400">Magnitude only</div>
+          </div>
+          <div class="bg-lab-950 p-2 rounded-lg border border-cyan-500/30">
+            <div class="text-[10px] font-bold uppercase text-cyan-400">Vector: Displacement</div>
+            <div id="t1-disp" class="text-lg font-mono font-bold text-white leading-tight mt-0.5">100.0 m</div>
+            <div id="t1-bearing" class="text-[11px] font-mono text-cyan-300">Bearing: 053°</div>
+          </div>
+        </div>
+
+        <!-- Definitions Strip -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 px-3 py-2 shrink-0 text-xs space-y-1">
+          <div><span class="font-bold text-amber-300">Scalar:</span> <span class="text-slate-300">Has <strong class="text-white">magnitude only</strong> (no direction).</span></div>
+          <div><span class="font-bold text-cyan-300">Vector:</span> <span class="text-slate-300">Has <strong class="text-white">both magnitude and direction</strong>.</span></div>
+        </div>
+
+        <!-- Interactive 2-Column Scalar vs Vector Classification Cards -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Classify Quantities (Click to Toggle)</span>
+            <div class="flex gap-1">
+              <button onclick="setAllExamples(false)" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30">Hide All</button>
+              <button onclick="setAllExamples(true)" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30">Reveal All</button>
+            </div>
+          </div>
+          <div id="examples-grid" class="grid grid-cols-2 gap-1.5 flex-1 min-h-0">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: RIGHT-ANGLE ADDITION (PYTHAGORAS & TRIGONOMETRY)               -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-1" class="tab-panel hidden h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Draggable Right-Angle Canvas (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-1">
+          <canvas id="canvas-1" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+            Drag the <span class="text-cyan-400 font-bold">Vector A</span> or <span class="text-emerald-400 font-bold">Vector B</span> arrowheads directly on the grid.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Presets, Sliders, Geometry Toggle & Live Math (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Context Presets -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Scenario Presets</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setTab2Preset('force', 40, 30)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Force: 30N &amp; 40N</button>
+            <button onclick="setTab2Preset('boat', 8, 6)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Boat &amp; River</button>
+            <button onclick="setTab2Preset('vel', 12, 5)" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Perp. Velocities</button>
+          </div>
+        </div>
+
+        <!-- Sliders & Head-to-Tail / Tail-to-Tail Toggle -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div class="grid grid-cols-2 gap-1 bg-lab-950 p-1 rounded-lg border border-slate-800">
+            <button onclick="setTab2Geometry('head')" id="t2-geom-head" class="py-1 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition">
+              Head-to-Tail (Triangle)
+            </button>
+            <button onclick="setTab2Geometry('tail')" id="t2-geom-tail" class="py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition">
+              Tail-to-Tail (Parallelogram)
+            </button>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-cyan-400" id="t2-label-a">Horizontal Vector A</span>
+              <span class="font-mono text-white" id="t2-val-a">40 N</span>
+            </div>
+            <input type="range" id="t2-slider-a" min="5" max="120" step="1" value="40" oninput="onTab2Slider()" class="w-full">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-emerald-400" id="t2-label-b">Vertical Vector B</span>
+              <span class="font-mono text-white" id="t2-val-b">30 N</span>
+            </div>
+            <input type="range" id="t2-slider-b" min="5" max="120" step="1" value="30" oninput="onTab2Slider()" class="w-full accent-emerald">
+          </div>
+        </div>
+
+        <!-- Step-by-Step Worked Pythagoras & Trig Box -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-lg bg-lab-950 border border-rose-500/30 space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">1. Resultant Magnitude (Pythagoras)</div>
+              <div class="font-mono text-xs text-slate-300" id="t2-math-eq1">R = &radic;(A&sup2; + B&sup2;) = &radic;(40&sup2; + 30&sup2;)</div>
+              <div class="font-mono text-xs text-slate-400" id="t2-math-sub1">R = &radic;(1600 + 900) = &radic;2500</div>
+              <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Magnitude R:</span>
+                <span id="t2-math-res1" class="font-mono text-lg font-bold text-rose-400">R = 50.0 N</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-lab-950 border border-cyan-500/30 space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">2. Angle &theta; (Trigonometry)</div>
+              <div class="font-mono text-xs text-slate-300 flex items-center">
+                tan(&theta;) = <span class="math-frac"><span>Opp</span><span>Adj</span></span> = <span class="math-frac"><span id="t2-frac-num">30</span><span id="t2-frac-den">40</span></span> <span id="t2-tan-dec" class="ml-1">= 0.750</span>
+              </div>
+              <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Direction &theta;:</span>
+                <span id="t2-math-res2" class="font-mono text-lg font-bold text-cyan-300">&theta; = 36.9&deg;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+            <strong class="text-slate-200">Note:</strong> Both triangle and parallelogram constructions yield the exact same resultant <strong class="text-rose-400">R</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: SCALE DRAWING (NON-90° ANGLES)                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-2" class="tab-panel hidden h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Graph Paper Canvas + Virtual Ruler & Protractor (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-2">
+          <canvas id="canvas-2" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] pointer-events-none">
+            <span class="font-bold text-emerald-400">Scale: 1.0 cm = 10 N</span> &bull; <span class="text-slate-300">Slide Vector B head-to-tail, then measure R with Ruler &amp; Protractor.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Vector Sliders, Animation & Measuring Tools (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Vector A & B Controls -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <!-- Vector A -->
+          <div class="p-2 rounded-lg bg-lab-950 border border-cyan-500/30 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-cyan-400">Vector A</span>
+              <span class="font-mono text-slate-300" id="t3-a-summary">50 N (5.0 cm) @ 15&deg;</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-0.5">Magnitude (N)</div>
+                <input type="range" id="t3-mag-a" min="20" max="80" step="5" value="50" oninput="onTab3Input()" class="w-full">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-0.5">Angle (&deg;)</div>
+                <input type="range" id="t3-ang-a" min="-45" max="135" step="5" value="15" oninput="onTab3Input()" class="w-full">
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector B -->
+          <div class="p-2 rounded-lg bg-lab-950 border border-emerald-500/30 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-emerald-400">Vector B</span>
+              <span class="font-mono text-slate-300" id="t3-b-summary">40 N (4.0 cm) @ 75&deg;</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-0.5">Magnitude (N)</div>
+                <input type="range" id="t3-mag-b" min="20" max="80" step="5" value="40" oninput="onTab3Input()" class="w-full accent-emerald">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-0.5">Angle (&deg;)</div>
+                <input type="range" id="t3-ang-b" min="-45" max="165" step="5" value="75" oninput="onTab3Input()" class="w-full accent-emerald">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animation & Virtual Measuring Tools -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-1.5">
+          <button onclick="animateHeadToTail()" id="t3-slide-btn" class="w-full py-2 rounded-lg text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition shadow">
+            ⇄ Animate Head-to-Tail
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="toggleTab3Tool('ruler')" id="t3-ruler-btn" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              📏 Virtual Ruler: OFF
+            </button>
+            <button onclick="toggleTab3Tool('protractor')" id="t3-protractor-btn" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              📐 Protractor: OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- True Resultant Readout Card -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">True Resultant (R = A + B)</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="bg-lab-950 p-2 rounded-lg border border-slate-800">
+                <div class="text-[10px] text-slate-400">Ruler Length</div>
+                <div id="t3-res-cm" class="text-sm font-mono font-bold text-emerald-300 mt-0.5">7.8 cm</div>
+              </div>
+              <div class="bg-lab-950 p-2 rounded-lg border border-slate-800">
+                <div class="text-[10px] text-slate-400">Force Mag.</div>
+                <div id="t3-res-force" class="text-sm font-mono font-bold text-rose-400 mt-0.5">78.1 N</div>
+              </div>
+              <div class="bg-lab-950 p-2 rounded-lg border border-slate-800">
+                <div class="text-[10px] text-slate-400">Angle &theta;</div>
+                <div id="t3-res-ang" class="text-sm font-mono font-bold text-cyan-300 mt-0.5">41.3&deg;</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+            <strong class="text-slate-200">Tip:</strong> Drag the ruler body to move it, or drag its <span class="text-cyan-400 font-bold">blue end handle</span> to rotate and align with <strong class="text-rose-400">R</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: RESOLVING VECTORS INTO PERPENDICULAR COMPONENTS                -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-3" class="tab-panel hidden h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Vector Resolution / Inclined Plane Canvas (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-3">
+          <canvas id="canvas-3" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          <div id="t4-canvas-hint" class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+            Drag the <span class="text-rose-400 font-bold">Force vector tip</span> or adjust sliders to resolve into perpendicular components.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Mode Toggle, Sliders & Live Trig Equations (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Mode Toggle -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2 shrink-0">
+          <div class="grid grid-cols-2 gap-1 bg-lab-950 p-1 rounded-lg border border-slate-800">
+            <button onclick="setTab4Mode('standard')" id="t4-mode-standard" class="py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition">
+              Standard Axes (Fₓ, Fᵧ)
+            </button>
+            <button onclick="setTab4Mode('slope')" id="t4-mode-slope" class="py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition">
+              Inclined Plane (Weight W)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-rose-400" id="t4-mag-label">Force Magnitude (F)</span>
+              <span class="font-mono text-white" id="t4-mag-val">100 N</span>
+            </div>
+            <input type="range" id="t4-slider-mag" min="20" max="150" step="5" value="100" oninput="onTab4Input()" class="w-full accent-rose">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-cyan-400" id="t4-ang-label">Angle &theta; to Horizontal</span>
+              <span class="font-mono text-white" id="t4-ang-val">30&deg;</span>
+            </div>
+            <input type="range" id="t4-slider-ang" min="0" max="85" step="1" value="30" oninput="onTab4Input()" class="w-full">
+          </div>
+
+          <div class="flex gap-1.5 pt-0.5">
+            <button onclick="setTab4Preset(100, 30)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">30&deg;</button>
+            <button onclick="setTab4Preset(100, 45)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">45&deg;</button>
+            <button onclick="setTab4Preset(100, 60)" class="flex-1 py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">60&deg;</button>
+          </div>
+        </div>
+
+        <!-- Live Trigonometry Breakdown -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div class="space-y-2">
+            <!-- Cosine Component -->
+            <div class="p-2.5 rounded-lg bg-lab-950 border border-emerald-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="text-[11px] font-bold uppercase text-emerald-400" id="t4-comp1-title">Horizontal Component (Adjacent)</span>
+                <span class="text-[10px] font-mono text-slate-400">Cos touches &theta;</span>
+              </div>
+              <div class="font-mono text-xs text-slate-300" id="t4-comp1-eq">Fₓ = F cos(&theta;) = 100 &times; cos(30&deg;)</div>
+              <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Value:</span>
+                <span id="t4-comp1-res" class="font-mono text-lg font-bold text-emerald-400">Fₓ = 86.6 N</span>
+              </div>
+            </div>
+
+            <!-- Sine Component -->
+            <div class="p-2.5 rounded-lg bg-lab-950 border border-amber-500/30 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="text-[11px] font-bold uppercase text-amber-400" id="t4-comp2-title">Vertical Component (Opposite)</span>
+                <span class="text-[10px] font-mono text-slate-400">Sin opposite &theta;</span>
+              </div>
+              <div class="font-mono text-xs text-slate-300" id="t4-comp2-eq">Fᵧ = F sin(&theta;) = 100 &times; sin(30&deg;)</div>
+              <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Value:</span>
+                <span id="t4-comp2-res" class="font-mono text-lg font-bold text-amber-400">Fᵧ = 50.0 N</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="t4-exam-note" class="text-[11px] text-slate-300 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+            <strong class="text-cyan-400">Rule of Thumb:</strong> The component adjacent to angle <strong class="text-cyan-300">&theta;</strong> uses <strong class="text-emerald-400">cos(&theta;)</strong>; the opposite uses <strong class="text-amber-400">sin(&theta;)</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 
   <script>
-    const menuView = document.getElementById("menu-view");
-    const playerView = document.getElementById("player-view");
-    const simFrame = document.getElementById("sim-frame");
-    const simGrid = document.getElementById("sim-grid");
-    const filterBar = document.getElementById("filter-bar");
-    const searchInput = document.getElementById("search-input");
-    const backBtn = document.getElementById("back-btn");
-    const fullscreenBtn = document.getElementById("fullscreen-btn");
-    const activeSimTitle = document.getElementById("active-sim-title");
+    // =========================================================================
+    // GLOBAL STATE & QUIZ MODE
+    // =========================================================================
+    let activeTab = 0;
+    let quizMode = false;
 
-    let allSims = [];
-    let activeTopic = "All";
-    let searchQuery = "";
+    function toggleQuizMode() {
+      quizMode = !quizMode;
+      const btn = document.getElementById('quizToggleBtn');
+      const icon = document.getElementById('quizIcon');
+      const label = document.getElementById('quizLabel');
 
-    async function init() {
-      try {
-        const response = await fetch("sims.json");
-        if (!response.ok) throw new Error("Could not load sims.json");
-        allSims = await response.json();
-      } catch (err) {
-        simGrid.innerHTML = `<div class="empty-state">Error loading <code>sims.json</code>. Ensure it is in the root folder and valid JSON.</div>`;
-        return;
+      icon.textContent = quizMode ? '🙈' : '👁️';
+      label.textContent = quizMode ? 'Quiz Mode (Hide Answers): ON' : 'Quiz Mode (Hide Answers): OFF';
+
+      if (quizMode) {
+        btn.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-amber-500/20 border-amber-400 text-amber-300 whitespace-nowrap';
+      } else {
+        btn.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 whitespace-nowrap';
       }
 
-      renderFilters();
-      renderCards();
-      handleUrlRouting();
+      updateTab1Telemetry();
+      updateTab2Math();
+      updateTab3Readout();
+      updateTab4Math();
+      drawAllActive();
     }
 
-    function renderFilters() {
-      const topics = ["All", ...new Set(allSims.map(s => s.topic))];
-      filterBar.innerHTML = topics.map(topic => `
-        <button
-          class="filter-btn ${topic === activeTopic ? "active" : ""}"
-          data-topic="${topic}"
-        >${topic}</button>
-      `).join("");
+    function switchTab(index) {
+      activeTab = index;
+      for (let i = 0; i < 4; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === index) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-cyan-400 text-slate-950 whitespace-nowrap';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap';
+        }
+      }
+      requestAnimationFrame(drawAllActive);
+    }
 
-      filterBar.querySelectorAll(".filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeTopic = btn.dataset.topic;
-          renderFilters();
-          renderCards();
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: w, height: h };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 3.5, headLen = 14, dashed = false) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dashed) ctx.setLineDash([7, 6]);
+
+      const effectiveHead = Math.min(headLen, len * 0.45);
+      const lineEndX = x2 - Math.cos(angle) * (effectiveHead * 0.7);
+      const lineEndY = y2 - Math.sin(angle) * (effectiveHead * 0.7);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(lineEndX, lineEndY);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - effectiveHead * Math.cos(angle - Math.PI / 6.5), y2 - effectiveHead * Math.sin(angle - Math.PI / 6.5));
+      ctx.lineTo(x2 - effectiveHead * Math.cos(angle + Math.PI / 6.5), y2 - effectiveHead * Math.sin(angle + Math.PI / 6.5));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPillLabel(ctx, text, x, y, bgColor = 'rgba(15, 23, 42, 0.92)', textColor = '#f8fafc', borderColor = 'rgba(148, 163, 184, 0.35)') {
+      ctx.save();
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      const metrics = ctx.measureText(text);
+      const w = metrics.width + 16;
+      const h = 22;
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // TAB 1: SCALARS VS. VECTORS
+    // =========================================================================
+    const scalarVectorCards = [
+      { name: 'Speed', type: 'Scalar', revealed: true },
+      { name: 'Velocity', type: 'Vector', revealed: true },
+      { name: 'Distance', type: 'Scalar', revealed: true },
+      { name: 'Displacement', type: 'Vector', revealed: true },
+      { name: 'Mass', type: 'Scalar', revealed: true },
+      { name: 'Weight', type: 'Vector', revealed: true },
+      { name: 'Time / Energy', type: 'Scalar', revealed: true },
+      { name: 'Force / Accel.', type: 'Vector', revealed: true },
+    ];
+
+    function renderExamplesGrid() {
+      const grid = document.getElementById('examples-grid');
+      grid.innerHTML = '';
+      scalarVectorCards.forEach((item, idx) => {
+        const isScalar = item.type === 'Scalar';
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-lg border text-left transition flex items-center justify-between ${
+          !item.revealed
+            ? 'bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-600'
+            : isScalar
+              ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+              : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+        }`;
+        btn.innerHTML = `
+          <span class="text-xs font-semibold truncate">${item.name}</span>
+          <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+            !item.revealed
+              ? 'bg-slate-800 text-slate-400'
+              : isScalar
+                ? 'bg-amber-500/25 text-amber-300'
+                : 'bg-cyan-500/25 text-cyan-300'
+          }">${item.revealed ? item.type : '?'}</span>
+        `;
+        btn.onclick = () => {
+          scalarVectorCards[idx].revealed = !scalarVectorCards[idx].revealed;
+          renderExamplesGrid();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function setAllExamples(state) {
+      scalarVectorCards.forEach(c => c.revealed = state);
+      renderExamplesGrid();
+    }
+
+    let t1Waypoints = [
+      { x: -4, y: -3 },
+      { x: 4, y: -3 },
+      { x: 4, y: 3 }
+    ];
+    let t1Progress = 1.0;
+    let t1Animating = false;
+    let t1DraggingIdx = -1;
+    let t1CustomTrack400 = false;
+    const t1GridPx = 38;
+
+    function setTab1Preset(type) {
+      t1CustomTrack400 = false;
+      if (type === 'lshape') {
+        t1Waypoints = [
+          { x: -4, y: -3 },
+          { x: 4, y: -3 },
+          { x: 4, y: 3 }
+        ];
+      } else if (type === 'roundabout') {
+        t1Waypoints = [
+          { x: -3, y: -3 },
+          { x: 3, y: -3 },
+          { x: 3, y: 3 },
+          { x: -3, y: 3 },
+          { x: -3, y: -3 }
+        ];
+      } else if (type === 'track400') {
+        t1CustomTrack400 = true;
+        // 400m stadium oval approximation (100m straights + 100m semicircles)
+        const pts = [];
+        const cx = 0, cy = 0, straightHalf = 5, radius = 3.183; // perimeter = 2*10 + 2*pi*3.183 = 40 units = 400m
+        for (let i = 0; i <= 12; i++) {
+          const a = -Math.PI / 2 + (Math.PI * i) / 12;
+          pts.push({ x: straightHalf + radius * Math.cos(a), y: radius * Math.sin(a) });
+        }
+        for (let i = 0; i <= 12; i++) {
+          const a = Math.PI / 2 + (Math.PI * i) / 12;
+          pts.push({ x: -straightHalf + radius * Math.cos(a), y: radius * Math.sin(a) });
+        }
+        pts.push({ ...pts[0] });
+        t1Waypoints = pts;
+      }
+      replayTab1Motion();
+    }
+
+    function clearTab1Waypoints() {
+      t1CustomTrack400 = false;
+      t1Waypoints = [{ x: -3, y: 0 }];
+      t1Progress = 1.0;
+      t1Animating = false;
+      updateTab1Telemetry();
+      drawTab1();
+    }
+
+    function replayTab1Motion() {
+      t1Progress = 0;
+      t1Animating = true;
+    }
+
+    function getTab1Stats() {
+      if (t1Waypoints.length < 2) {
+        return { totalDist: 0, dispMag: 0, bearing: 0, currentPos: t1Waypoints[0] || { x: 0, y: 0 }, drawnPoints: [...t1Waypoints] };
+      }
+      const segs = [];
+      let fullLength = 0;
+      for (let i = 0; i < t1Waypoints.length - 1; i++) {
+        const d = Math.hypot(t1Waypoints[i + 1].x - t1Waypoints[i].x, t1Waypoints[i + 1].y - t1Waypoints[i].y);
+        segs.push(d);
+        fullLength += d;
+      }
+      const targetDist = fullLength * t1Progress;
+      let acc = 0;
+      const drawnPoints = [t1Waypoints[0]];
+      let currentPos = { ...t1Waypoints[0] };
+
+      for (let i = 0; i < segs.length; i++) {
+        if (acc + segs[i] <= targetDist || t1Progress >= 0.999) {
+          drawnPoints.push(t1Waypoints[i + 1]);
+          currentPos = { ...t1Waypoints[i + 1] };
+          acc += segs[i];
+        } else {
+          const frac = segs[i] > 0 ? (targetDist - acc) / segs[i] : 0;
+          currentPos = {
+            x: t1Waypoints[i].x + (t1Waypoints[i + 1].x - t1Waypoints[i].x) * frac,
+            y: t1Waypoints[i].y + (t1Waypoints[i + 1].y - t1Waypoints[i].y) * frac
+          };
+          drawnPoints.push(currentPos);
+          acc = targetDist;
+          break;
+        }
+      }
+
+      const start = t1Waypoints[0];
+      const dx = currentPos.x - start.x;
+      const dy = currentPos.y - start.y;
+      const dispMag = Math.hypot(dx, dy) * 10;
+      const totalDist = t1CustomTrack400 ? 400.0 * t1Progress : acc * 10;
+
+      let bearing = (Math.atan2(dx, dy) * 180) / Math.PI;
+      if (bearing < 0) bearing += 360;
+      if (dispMag < 0.05) bearing = 0;
+
+      return { totalDist, dispMag, bearing, currentPos, drawnPoints };
+    }
+
+    function updateTab1Telemetry() {
+      const stats = getTab1Stats();
+      document.getElementById('t1-distance').textContent = quizMode ? '??? m' : `${stats.totalDist.toFixed(1)} m`;
+      document.getElementById('t1-disp').textContent = quizMode ? '??? m' : `${stats.dispMag.toFixed(1)} m`;
+      document.getElementById('t1-bearing').textContent = quizMode
+        ? 'Bearing: ???°'
+        : stats.dispMag < 0.05
+          ? 'Bearing: N/A (Closed)'
+          : `Bearing: ${Math.round(stats.bearing).toString().padStart(3, '0')}°`;
+    }
+
+    function drawTab1() {
+      const canvas = document.getElementById('canvas-0');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const cx = width / 2;
+      const cy = height / 2;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      for (let x = cx % t1GridPx; x < width; x += t1GridPx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = cy % t1GridPx; y < height; y += t1GridPx) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // Compass Rose
+      const rx = width - 42;
+      const ry = 42;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.beginPath(); ctx.arc(rx, ry, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillText('N', rx, ry - 25);
+      ctx.fillText('E', rx + 25, ry);
+      ctx.fillText('S', rx, ry + 25);
+      ctx.fillText('W', rx - 25, ry);
+      drawArrow(ctx, rx, ry + 10, rx, ry - 12, '#22d3ee', 2, 6);
+      ctx.restore();
+
+      const stats = getTab1Stats();
+      const toScreen = (pt) => ({ x: cx + pt.x * t1GridPx, y: cy - pt.y * t1GridPx });
+
+      // Planned faint path
+      if (t1Waypoints.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.2)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        t1Waypoints.forEach((pt, i) => {
+          const s = toScreen(pt);
+          if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
         });
-      });
-    }
-
-    function renderCards() {
-      const filtered = allSims.filter(sim => {
-        const matchesTopic = activeTopic === "All" || sim.topic === activeTopic;
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
-          sim.title.toLowerCase().includes(q) ||
-          sim.description.toLowerCase().includes(q) ||
-          sim.topic.toLowerCase().includes(q);
-        return matchesTopic && matchesSearch;
-      });
-
-      if (filtered.length === 0) {
-        simGrid.innerHTML = `<div class="empty-state">No simulations match your filter.</div>`;
-        return;
+        ctx.stroke();
+        ctx.restore();
       }
 
-      simGrid.innerHTML = filtered.map(sim => `
-        <a class="card" href="?sim=${encodeURIComponent(sim.id)}" data-id="${sim.id}">
-          <div>
-            <span class="topic-badge">${sim.topic}</span>
-            <h2>${sim.title}</h2>
-            <p>${sim.description}</p>
-          </div>
-          <div class="card-footer">
-            <span>Launch Simulation</span>
-            <span>→</span>
-          </div>
-        </a>
-      `).join("");
-
-      simGrid.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("click", (e) => {
-          e.preventDefault();
-          openSim(card.dataset.id, true);
+      // Dashed Amber Scalar Distance Path
+      if (stats.drawnPoints.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        stats.drawnPoints.forEach((pt, i) => {
+          const s = toScreen(pt);
+          if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
         });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Waypoint Dots (only if not dense track oval)
+      if (!t1CustomTrack400) {
+        t1Waypoints.forEach((pt, idx) => {
+          const s = toScreen(pt);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, idx === 0 ? 7 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = idx === 0 ? '#34d399' : '#fbbf24';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#090d16';
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      if (t1Waypoints.length > 0) {
+        const s0 = toScreen(t1Waypoints[0]);
+        drawPillLabel(ctx, 'START', s0.x, s0.y + 20, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+      }
+
+      // Solid Cyan Displacement Vector Arrow
+      if (t1Waypoints.length > 0 && stats.dispMag > 0.1) {
+        const sStart = toScreen(t1Waypoints[0]);
+        const sCurr = toScreen(stats.currentPos);
+        drawArrow(ctx, sStart.x, sStart.y, sCurr.x, sCurr.y, '#22d3ee', 4.5, 16);
+
+        if (!quizMode) {
+          drawPillLabel(ctx, `s = ${stats.dispMag.toFixed(1)} m`, (sStart.x + sCurr.x) / 2, (sStart.y + sCurr.y) / 2 - 15, 'rgba(6, 182, 212, 0.25)', '#67e8f9', 'rgba(34, 211, 238, 0.6)');
+        }
+      }
+
+      // Moving Walker Marker
+      if (t1Waypoints.length > 0) {
+        const sCurr = toScreen(stats.currentPos);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sCurr.x, sCurr.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#22d3ee';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function initTab1Events() {
+      const canvas = document.getElementById('canvas-0');
+      const getGridCoord = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        return {
+          gx: Math.round((px - rect.width / 2) / t1GridPx),
+          gy: Math.round((rect.height / 2 - py) / t1GridPx),
+          px, py, cx: rect.width / 2, cy: rect.height / 2
+        };
+      };
+
+      const onDown = (e) => {
+        const { gx, gy, px, py, cx, cy } = getGridCoord(e);
+        if (!t1CustomTrack400) {
+          for (let i = 0; i < t1Waypoints.length; i++) {
+            const sx = cx + t1Waypoints[i].x * t1GridPx;
+            const sy = cy - t1Waypoints[i].y * t1GridPx;
+            if (Math.hypot(px - sx, py - sy) < 18) {
+              t1DraggingIdx = i;
+              return;
+            }
+          }
+        }
+        if (t1CustomTrack400) {
+          t1CustomTrack400 = false;
+          t1Waypoints = [{ x: gx, y: gy }];
+        } else if (t1Waypoints.length < 14) {
+          t1Waypoints.push({ x: gx, y: gy });
+        }
+        t1Progress = 1.0;
+        t1Animating = false;
+        updateTab1Telemetry();
+        drawTab1();
+      };
+
+      const onMove = (e) => {
+        if (t1DraggingIdx === -1) return;
+        e.preventDefault();
+        const { gx, gy } = getGridCoord(e);
+        t1Waypoints[t1DraggingIdx] = { x: gx, y: gy };
+        t1Progress = 1.0;
+        t1Animating = false;
+        updateTab1Telemetry();
+        drawTab1();
+      };
+
+      const onUp = () => { t1DraggingIdx = -1; };
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // =========================================================================
+    // TAB 2: RIGHT-ANGLE ADDITION (PYTHAGORAS & TRIGONOMETRY)
+    // =========================================================================
+    let t2A = 40, t2B = 30, t2Max = 120;
+    let t2Geom = 'head';
+    let t2Context = 'force';
+    let t2Dragging = null;
+
+    const t2Meta = {
+      force: { labelA: 'Horizontal Force A', labelB: 'Vertical Force B', symA: 'A', symB: 'B', unit: 'N', max: 120, step: 1 },
+      boat: { labelA: 'River Current Velocity', labelB: 'Boat Velocity Across', symA: 'vᵣ', symB: 'vᵦ', unit: 'm s⁻¹', max: 20, step: 0.5 },
+      vel: { labelA: 'Horizontal Velocity', labelB: 'Vertical Velocity', symA: 'vₓ', symB: 'vᵧ', unit: 'm s⁻¹', max: 30, step: 0.5 }
+    };
+
+    function setTab2Preset(ctxKey, a, b) {
+      t2Context = ctxKey;
+      const meta = t2Meta[ctxKey];
+      t2Max = meta.max;
+      t2A = a;
+      t2B = b;
+
+      const sA = document.getElementById('t2-slider-a');
+      const sB = document.getElementById('t2-slider-b');
+      sA.max = meta.max; sA.min = meta.step; sA.step = meta.step; sA.value = a;
+      sB.max = meta.max; sB.min = meta.step; sB.step = meta.step; sB.value = b;
+
+      document.getElementById('t2-label-a').textContent = meta.labelA;
+      document.getElementById('t2-label-b').textContent = meta.labelB;
+
+      updateTab2Math();
+      drawTab2();
+    }
+
+    function setTab2Geometry(mode) {
+      t2Geom = mode;
+      const headBtn = document.getElementById('t2-geom-head');
+      const tailBtn = document.getElementById('t2-geom-tail');
+      if (mode === 'head') {
+        headBtn.className = 'py-1 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition';
+        tailBtn.className = 'py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        tailBtn.className = 'py-1 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition';
+        headBtn.className = 'py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+      }
+      drawTab2();
+    }
+
+    function onTab2Slider() {
+      t2A = Number(document.getElementById('t2-slider-a').value);
+      t2B = Number(document.getElementById('t2-slider-b').value);
+      updateTab2Math();
+      drawTab2();
+    }
+
+    function updateTab2Math() {
+      const meta = t2Meta[t2Context];
+      const u = meta.unit;
+      document.getElementById('t2-val-a').textContent = `${t2A} ${u}`;
+      document.getElementById('t2-val-b').textContent = `${t2B} ${u}`;
+
+      const aSq = Number((t2A * t2A).toFixed(2));
+      const bSq = Number((t2B * t2B).toFixed(2));
+      const sumSq = Number((aSq + bSq).toFixed(2));
+      const R = Math.hypot(t2A, t2B);
+      const ratio = t2B / t2A;
+      const theta = (Math.atan2(t2B, t2A) * 180) / Math.PI;
+
+      document.getElementById('t2-math-eq1').innerHTML = `R = &radic;(A&sup2; + B&sup2;) = &radic;(${t2A}&sup2; + ${t2B}&sup2;)`;
+      document.getElementById('t2-math-sub1').innerHTML = `R = &radic;(${aSq} + ${bSq}) = &radic;${sumSq}`;
+      document.getElementById('t2-math-res1').textContent = quizMode ? `R = ??? ${u}` : `R = ${R.toFixed(1)} ${u}`;
+
+      document.getElementById('t2-frac-num').textContent = t2B;
+      document.getElementById('t2-frac-den').textContent = t2A;
+      document.getElementById('t2-tan-dec').textContent = `= ${ratio.toFixed(3)}`;
+      document.getElementById('t2-math-res2').textContent = quizMode ? `θ = ???°` : `θ = ${theta.toFixed(1)}°`;
+    }
+
+    function drawTab2() {
+      const canvas = document.getElementById('canvas-1');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const meta = t2Meta[t2Context];
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const scale = Math.max(1.5, Math.min((width - 140) / (t2Max * 1.12), (height - 110) / (t2Max * 1.12)));
+      const originX = Math.max(70, width * 0.18);
+      const originY = height - Math.max(60, height * 0.16);
+
+      // Grid
+      const gridStep = (t2Max / 6) * scale;
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.32)';
+      ctx.lineWidth = 1;
+      for (let x = originX % gridStep; x < width; x += gridStep) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = originY % gridStep; y < height; y += gridStep) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(originX - 20, originY); ctx.lineTo(width - 20, originY);
+      ctx.moveTo(originX, originY + 20); ctx.lineTo(originX, 20);
+      ctx.stroke();
+
+      const ax = originX + t2A * scale;
+      const ay = originY;
+      const bx = originX;
+      const by = originY - t2B * scale;
+      const rx = ax;
+      const ry = by;
+
+      // Right-angle box
+      const ra = 13;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.lineWidth = 1.5;
+      if (t2Geom === 'tail') {
+        ctx.strokeRect(originX, originY - ra, ra, ra);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(ax, ay); ctx.lineTo(rx, ry);
+        ctx.moveTo(bx, by); ctx.lineTo(rx, ry);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.strokeRect(ax - ra, originY - ra, ra, ra);
+      }
+
+      // Vector A (Cyan)
+      drawArrow(ctx, originX, originY, ax, ay, '#22d3ee', 4.5, 16);
+      drawPillLabel(ctx, `${meta.symA} = ${t2A} ${meta.unit}`, (originX + ax) / 2, originY + 22, 'rgba(6, 182, 212, 0.2)', '#67e8f9', 'rgba(34, 211, 238, 0.5)');
+
+      // Vector B (Emerald)
+      if (t2Geom === 'tail') {
+        drawArrow(ctx, originX, originY, bx, by, '#34d399', 4.5, 16);
+        drawPillLabel(ctx, `${meta.symB} = ${t2B} ${meta.unit}`, originX - 45, (originY + by) / 2, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+      } else {
+        drawArrow(ctx, ax, ay, rx, ry, '#34d399', 4.5, 16);
+        drawPillLabel(ctx, `${meta.symB} = ${t2B} ${meta.unit}`, ax + 50, (ay + ry) / 2, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+      }
+
+      // Resultant R (Rose)
+      drawArrow(ctx, originX, originY, rx, ry, '#fb7185', 5, 18);
+      const R = Math.hypot(t2A, t2B);
+      const resLabel = quizMode ? 'R = ?' : `R = ${R.toFixed(1)} ${meta.unit}`;
+      drawPillLabel(ctx, resLabel, (originX + rx) / 2 - 25, (originY + ry) / 2 - 16, 'rgba(244, 63, 94, 0.22)', '#fda4af', 'rgba(251, 113, 133, 0.6)');
+
+      // Angle Arc
+      const thetaRad = Math.atan2(t2B, t2A);
+      const arcR = Math.min(44, (ax - originX) * 0.45);
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(originX, originY, arcR, -thetaRad, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      const thetaDeg = (thetaRad * 180) / Math.PI;
+      ctx.fillText(quizMode ? 'θ = ?' : `θ = ${thetaDeg.toFixed(1)}°`, originX + arcR + 10, originY - 8);
+      ctx.restore();
+
+      canvas._handles = {
+        originX, originY, scale,
+        tipA: { x: ax, y: ay },
+        tipB: t2Geom === 'tail' ? { x: bx, y: by } : { x: rx, y: ry }
+      };
+    }
+
+    function initTab2Events() {
+      const canvas = document.getElementById('canvas-1');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const onDown = (e) => {
+        if (!canvas._handles) return;
+        const p = getPos(e);
+        if (Math.hypot(p.x - canvas._handles.tipA.x, p.y - canvas._handles.tipA.y) < 24) t2Dragging = 'A';
+        else if (Math.hypot(p.x - canvas._handles.tipB.x, p.y - canvas._handles.tipB.y) < 24) t2Dragging = 'B';
+      };
+
+      const onMove = (e) => {
+        if (!t2Dragging || !canvas._handles) return;
+        e.preventDefault();
+        const p = getPos(e);
+        const { originX, originY, scale } = canvas._handles;
+        const meta = t2Meta[t2Context];
+        if (t2Dragging === 'A') {
+          const raw = Math.round(((p.x - originX) / scale) / meta.step) * meta.step;
+          t2A = Math.max(meta.step, Math.min(meta.max, raw));
+          document.getElementById('t2-slider-a').value = t2A;
+        } else {
+          const raw = Math.round(((originY - p.y) / scale) / meta.step) * meta.step;
+          t2B = Math.max(meta.step, Math.min(meta.max, raw));
+          document.getElementById('t2-slider-b').value = t2B;
+        }
+        updateTab2Math();
+        drawTab2();
+      };
+
+      const onUp = () => { t2Dragging = null; };
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // =========================================================================
+    // TAB 3: SCALE DRAWING (NON-90° ANGLES)
+    // =========================================================================
+    let t3MagA = 50, t3AngA = 15;
+    let t3MagB = 40, t3AngB = 75;
+    let t3SlideT = 0, t3SlideTarget = 0;
+    let t3ShowRuler = false, t3ShowProtractor = false;
+    let rulerState = { x: 110, y: 90, angle: 0 };
+    let protractorState = { x: 200, y: 240 };
+    let t3DragTarget = null;
+    let t3DragOffset = { x: 0, y: 0 };
+    const t3CmPx = 40; // 40 px = 1 cm = 10 N
+
+    function animateHeadToTail() {
+      t3SlideTarget = t3SlideTarget === 0 ? 1 : 0;
+      document.getElementById('t3-slide-btn').textContent = t3SlideTarget === 1
+        ? '↺ Return Vector B to Origin'
+        : '⇄ Animate Head-to-Tail';
+    }
+
+    function toggleTab3Tool(tool) {
+      if (tool === 'ruler') {
+        t3ShowRuler = !t3ShowRuler;
+        const btn = document.getElementById('t3-ruler-btn');
+        btn.textContent = t3ShowRuler ? '📏 Virtual Ruler: ON' : '📏 Virtual Ruler: OFF';
+        btn.className = t3ShowRuler
+          ? 'py-1.5 rounded-lg text-xs font-semibold bg-cyan-400 text-slate-950 transition'
+          : 'py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      } else {
+        t3ShowProtractor = !t3ShowProtractor;
+        const btn = document.getElementById('t3-protractor-btn');
+        btn.textContent = t3ShowProtractor ? '📐 Protractor: ON' : '📐 Protractor: OFF';
+        btn.className = t3ShowProtractor
+          ? 'py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition'
+          : 'py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      }
+      drawTab3();
+    }
+
+    function onTab3Input() {
+      t3MagA = Number(document.getElementById('t3-mag-a').value);
+      t3AngA = Number(document.getElementById('t3-ang-a').value);
+      t3MagB = Number(document.getElementById('t3-mag-b').value);
+      t3AngB = Number(document.getElementById('t3-ang-b').value);
+
+      document.getElementById('t3-a-summary').textContent = `${t3MagA} N (${(t3MagA / 10).toFixed(1)} cm) @ ${t3AngA}°`;
+      document.getElementById('t3-b-summary').textContent = `${t3MagB} N (${(t3MagB / 10).toFixed(1)} cm) @ ${t3AngB}°`;
+
+      updateTab3Readout();
+      drawTab3();
+    }
+
+    function updateTab3Readout() {
+      const radA = (t3AngA * Math.PI) / 180;
+      const radB = (t3AngB * Math.PI) / 180;
+      const rx = t3MagA * Math.cos(radA) + t3MagB * Math.cos(radB);
+      const ry = t3MagA * Math.sin(radA) + t3MagB * Math.sin(radB);
+      const rMag = Math.hypot(rx, ry);
+      const rAng = (Math.atan2(ry, rx) * 180) / Math.PI;
+
+      document.getElementById('t3-res-cm').textContent = quizMode ? '? cm' : `${(rMag / 10).toFixed(2)} cm`;
+      document.getElementById('t3-res-force').textContent = quizMode ? '??? N' : `${rMag.toFixed(1)} N`;
+      document.getElementById('t3-res-ang').textContent = quizMode ? '?°' : `${rAng.toFixed(1)}°`;
+    }
+
+    function drawTab3() {
+      const canvas = document.getElementById('canvas-2');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const originX = Math.max(80, width * 0.2);
+      const originY = height - Math.max(80, height * 0.22);
+
+      // 2mm Sub-grid
+      const subPx = t3CmPx / 5;
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+      ctx.lineWidth = 0.8;
+      for (let x = originX % subPx; x < width; x += subPx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = originY % subPx; y < height; y += subPx) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // 1cm Major Grid
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+      ctx.lineWidth = 1.2;
+      for (let x = originX % t3CmPx; x < width; x += t3CmPx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = originY % t3CmPx; y < height; y += t3CmPx) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // Horizontal reference line
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(originX - 35, originY); ctx.lineTo(width - 25, originY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Scale bar bottom right
+      const sbX = width - 165;
+      const sbY = height - 22;
+      ctx.save();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sbX, sbY); ctx.lineTo(sbX + t3CmPx, sbY);
+      ctx.moveTo(sbX, sbY - 4); ctx.lineTo(sbX, sbY + 4);
+      ctx.moveTo(sbX + t3CmPx, sbY - 4); ctx.lineTo(sbX + t3CmPx, sbY + 4);
+      ctx.stroke();
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillText('1.0 cm = 10 N', sbX + t3CmPx + 8, sbY + 4);
+      ctx.restore();
+
+      const radA = (t3AngA * Math.PI) / 180;
+      const radB = (t3AngB * Math.PI) / 180;
+      const lenAPx = (t3MagA / 10) * t3CmPx;
+      const lenBPx = (t3MagB / 10) * t3CmPx;
+
+      const tipAX = originX + lenAPx * Math.cos(radA);
+      const tipAY = originY - lenAPx * Math.sin(radA);
+
+      const tailBX = originX + (tipAX - originX) * t3SlideT;
+      const tailBY = originY + (tipAY - originY) * t3SlideT;
+      const tipBX = tailBX + lenBPx * Math.cos(radB);
+      const tipBY = tailBY - lenBPx * Math.sin(radB);
+
+      if (t3SlideT > 0.05) {
+        drawArrow(ctx, originX, originY, originX + lenBPx * Math.cos(radB), originY - lenBPx * Math.sin(radB), 'rgba(52, 211, 153, 0.25)', 2.5, 10, true);
+      }
+
+      // Vector A (Cyan)
+      drawArrow(ctx, originX, originY, tipAX, tipAY, '#22d3ee', 4.5, 16);
+      drawPillLabel(ctx, `A: ${t3MagA} N (${t3AngA}°)`, (originX + tipAX) / 2, (originY + tipAY) / 2 + 19, 'rgba(6, 182, 212, 0.22)', '#67e8f9', 'rgba(34, 211, 238, 0.5)');
+
+      // Vector B (Emerald)
+      drawArrow(ctx, tailBX, tailBY, tipBX, tipBY, '#34d399', 4.5, 16);
+      drawPillLabel(ctx, `B: ${t3MagB} N (${t3AngB}°)`, (tailBX + tipBX) / 2 - 18, (tailBY + tipBY) / 2 - 18, 'rgba(16, 185, 129, 0.22)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+
+      // Resultant R (Rose)
+      if (t3SlideT > 0.85) {
+        ctx.save();
+        ctx.globalAlpha = (t3SlideT - 0.85) / 0.15;
+        drawArrow(ctx, originX, originY, tipBX, tipBY, '#fb7185', 5, 18);
+        const rMag = Math.hypot(t3MagA * Math.cos(radA) + t3MagB * Math.cos(radB), t3MagA * Math.sin(radA) + t3MagB * Math.sin(radB));
+        const rText = quizMode ? 'R = ? (Measure)' : `R = ${rMag.toFixed(1)} N`;
+        drawPillLabel(ctx, rText, (originX + tipBX) / 2, (originY + tipBY) / 2 - 18, 'rgba(244, 63, 94, 0.25)', '#fda4af', 'rgba(251, 113, 133, 0.6)');
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(originX, originY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      if (t3ShowProtractor) drawVirtualProtractor(ctx, protractorState.x, protractorState.y);
+      if (t3ShowRuler) drawVirtualRuler(ctx, rulerState.x, rulerState.y, rulerState.angle);
+
+      canvas._t3Handles = { originX, originY, tipA: { x: tipAX, y: tipAY }, tipB: { x: tipBX, y: tipBY }, tailB: { x: tailBX, y: tailBY } };
+    }
+
+    function drawVirtualRuler(ctx, x, y, angle) {
+      const rulerLen = 11 * t3CmPx;
+      const rulerH = 40;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.18)';
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-10, 0, rulerLen + 26, rulerH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ecfeff';
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let mm = 0; mm <= 110; mm++) {
+        const tx = (mm / 10) * t3CmPx;
+        const isCm = mm % 10 === 0;
+        const isHalf = mm % 5 === 0;
+        const tickH = isCm ? 14 : isHalf ? 9 : 5;
+        ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, tickH); ctx.stroke();
+        if (isCm) ctx.fillText(`${mm / 10}`, tx, 25);
+      }
+
+      // Rotate handle
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(rulerLen + 8, rulerH / 2, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('↻', rulerLen + 8, rulerH / 2 + 3.5);
+      ctx.restore();
+    }
+
+    function drawVirtualProtractor(ctx, cx, cy) {
+      const r = 115;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.15)';
+      ctx.strokeStyle = 'rgba(252, 211, 77, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+      ctx.moveTo(0, -10); ctx.lineTo(0, 4);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '600 9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let deg = 0; deg <= 180; deg += 5) {
+        const rad = (-deg * Math.PI) / 180;
+        const isMajor = deg % 30 === 0;
+        const isTen = deg % 10 === 0;
+        const innerR = isMajor ? r - 14 : isTen ? r - 9 : r - 5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(rad) * innerR, Math.sin(rad) * innerR);
+        ctx.lineTo(Math.cos(rad) * r, Math.sin(rad) * r);
+        ctx.stroke();
+        if (isMajor) ctx.fillText(`${deg}°`, Math.cos(rad) * (r - 23), Math.sin(rad) * (r - 23));
+      }
+      ctx.restore();
+    }
+
+    function initTab3Events() {
+      const canvas = document.getElementById('canvas-2');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const onDown = (e) => {
+        const p = getPos(e);
+        if (t3ShowRuler) {
+          const rulerLen = 11 * t3CmPx;
+          const rotX = rulerState.x + Math.cos(rulerState.angle) * (rulerLen + 8) - Math.sin(rulerState.angle) * 20;
+          const rotY = rulerState.y + Math.sin(rulerState.angle) * (rulerLen + 8) + Math.cos(rulerState.angle) * 20;
+          if (Math.hypot(p.x - rotX, p.y - rotY) < 22) { t3DragTarget = 'ruler-rot'; return; }
+
+          const dx = p.x - rulerState.x;
+          const dy = p.y - rulerState.y;
+          const lx = dx * Math.cos(-rulerState.angle) - dy * Math.sin(-rulerState.angle);
+          const ly = dx * Math.sin(-rulerState.angle) + dy * Math.cos(-rulerState.angle);
+          if (lx >= -10 && lx <= rulerLen + 26 && ly >= 0 && ly <= 40) {
+            t3DragTarget = 'ruler-move';
+            t3DragOffset = { x: p.x - rulerState.x, y: p.y - rulerState.y };
+            return;
+          }
+        }
+        if (t3ShowProtractor) {
+          const dx = p.x - protractorState.x;
+          const dy = p.y - protractorState.y;
+          if (dy <= 10 && dy >= -115 && Math.hypot(dx, dy) <= 120) {
+            t3DragTarget = 'prot-move';
+            t3DragOffset = { x: dx, y: dy };
+            return;
+          }
+        }
+        if (canvas._t3Handles) {
+          const { tipA, tipB } = canvas._t3Handles;
+          if (Math.hypot(p.x - tipB.x, p.y - tipB.y) < 22) { t3DragTarget = 'tipB'; return; }
+          if (Math.hypot(p.x - tipA.x, p.y - tipA.y) < 22) { t3DragTarget = 'tipA'; return; }
+        }
+      };
+
+      const onMove = (e) => {
+        if (!t3DragTarget) return;
+        e.preventDefault();
+        const p = getPos(e);
+        if (t3DragTarget === 'ruler-move') {
+          rulerState.x = p.x - t3DragOffset.x;
+          rulerState.y = p.y - t3DragOffset.y;
+          drawTab3();
+        } else if (t3DragTarget === 'ruler-rot') {
+          rulerState.angle = Math.atan2(p.y - rulerState.y, p.x - rulerState.x);
+          drawTab3();
+        } else if (t3DragTarget === 'prot-move') {
+          protractorState.x = p.x - t3DragOffset.x;
+          protractorState.y = p.y - t3DragOffset.y;
+          drawTab3();
+        } else if (t3DragTarget === 'tipA' && canvas._t3Handles) {
+          const { originX, originY } = canvas._t3Handles;
+          const dx = p.x - originX, dy = originY - p.y;
+          t3MagA = Math.max(20, Math.min(80, Math.round((Math.hypot(dx, dy) / t3CmPx) * 10 / 5) * 5));
+          t3AngA = Math.max(-45, Math.min(135, Math.round((Math.atan2(dy, dx) * 180) / Math.PI / 5) * 5));
+          document.getElementById('t3-mag-a').value = t3MagA;
+          document.getElementById('t3-ang-a').value = t3AngA;
+          onTab3Input();
+        } else if (t3DragTarget === 'tipB' && canvas._t3Handles) {
+          const { tailB } = canvas._t3Handles;
+          const dx = p.x - tailB.x, dy = tailB.y - p.y;
+          t3MagB = Math.max(20, Math.min(80, Math.round((Math.hypot(dx, dy) / t3CmPx) * 10 / 5) * 5));
+          t3AngB = Math.max(-45, Math.min(165, Math.round((Math.atan2(dy, dx) * 180) / Math.PI / 5) * 5));
+          document.getElementById('t3-mag-b').value = t3MagB;
+          document.getElementById('t3-ang-b').value = t3AngB;
+          onTab3Input();
+        }
+      };
+
+      const onUp = () => { t3DragTarget = null; };
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // =========================================================================
+    // TAB 4: RESOLVING VECTORS
+    // =========================================================================
+    let t4Mode = 'standard';
+    let t4Mag = 100;
+    let t4Ang = 30;
+    let t4Dragging = false;
+
+    function setTab4Mode(mode) {
+      t4Mode = mode;
+      const stdBtn = document.getElementById('t4-mode-standard');
+      const slpBtn = document.getElementById('t4-mode-slope');
+
+      if (mode === 'standard') {
+        stdBtn.className = 'py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition';
+        slpBtn.className = 'py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+        document.getElementById('t4-mag-label').textContent = 'Force Magnitude (F)';
+        document.getElementById('t4-ang-label').textContent = 'Angle θ to Horizontal';
+        document.getElementById('t4-canvas-hint').innerHTML = 'Drag the <span class="text-rose-400 font-bold">Force vector tip</span> or adjust sliders to resolve into perpendicular components.';
+        document.getElementById('t4-exam-note').innerHTML = '<strong class="text-cyan-400">Rule of Thumb:</strong> The component adjacent to angle <strong class="text-cyan-300">&theta;</strong> uses <strong class="text-emerald-400">cos(&theta;)</strong>; the opposite uses <strong class="text-amber-400">sin(&theta;)</strong>.';
+      } else {
+        slpBtn.className = 'py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition';
+        stdBtn.className = 'py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+        document.getElementById('t4-mag-label').textContent = 'Object Weight (W = mg)';
+        document.getElementById('t4-ang-label').textContent = 'Slope Angle (θ)';
+        document.getElementById('t4-canvas-hint').innerHTML = 'Adjust <span class="text-cyan-400 font-bold">Slope Angle &theta;</span> to resolve Weight W perpendicular (<span class="text-emerald-400 font-mono">W cos&theta;</span>) and parallel (<span class="text-amber-400 font-mono">W sin&theta;</span>) to the ramp.';
+        document.getElementById('t4-exam-note').innerHTML = '<strong class="text-amber-300">Exam Classic:</strong> Normal into slope = <strong class="text-emerald-400 font-mono">W cos(&theta;)</strong>; accelerating down slope = <strong class="text-amber-400 font-mono">W sin(&theta;)</strong>.';
+      }
+      updateTab4Math();
+      drawTab4();
+    }
+
+    function setTab4Preset(mag, ang) {
+      t4Mag = mag; t4Ang = ang;
+      document.getElementById('t4-slider-mag').value = mag;
+      document.getElementById('t4-slider-ang').value = ang;
+      updateTab4Math();
+      drawTab4();
+    }
+
+    function onTab4Input() {
+      t4Mag = Number(document.getElementById('t4-slider-mag').value);
+      t4Ang = Number(document.getElementById('t4-slider-ang').value);
+      updateTab4Math();
+      drawTab4();
+    }
+
+    function updateTab4Math() {
+      document.getElementById('t4-mag-val').textContent = `${t4Mag} N`;
+      document.getElementById('t4-ang-val').textContent = `${t4Ang}°`;
+
+      const rad = (t4Ang * Math.PI) / 180;
+      const cCos = t4Mag * Math.cos(rad);
+      const cSin = t4Mag * Math.sin(rad);
+
+      if (t4Mode === 'standard') {
+        document.getElementById('t4-comp1-title').textContent = 'Horizontal Component (Adjacent)';
+        document.getElementById('t4-comp1-eq').innerHTML = `Fₓ = F cos(&theta;) = ${t4Mag} &times; cos(${t4Ang}&deg;)`;
+        document.getElementById('t4-comp1-res').textContent = quizMode ? 'Fₓ = ??? N' : `Fₓ = ${cCos.toFixed(1)} N`;
+
+        document.getElementById('t4-comp2-title').textContent = 'Vertical Component (Opposite)';
+        document.getElementById('t4-comp2-eq').innerHTML = `Fᵧ = F sin(&theta;) = ${t4Mag} &times; sin(${t4Ang}&deg;)`;
+        document.getElementById('t4-comp2-res').textContent = quizMode ? 'Fᵧ = ??? N' : `Fᵧ = ${cSin.toFixed(1)} N`;
+      } else {
+        document.getElementById('t4-comp1-title').textContent = 'Perpendicular to Slope (Adjacent)';
+        document.getElementById('t4-comp1-eq').innerHTML = `W<sub>&perp;</sub> = W cos(&theta;) = ${t4Mag} &times; cos(${t4Ang}&deg;)`;
+        document.getElementById('t4-comp1-res').textContent = quizMode ? 'W⊥ = ??? N' : `W⊥ = ${cCos.toFixed(1)} N`;
+
+        document.getElementById('t4-comp2-title').textContent = 'Parallel Down Slope (Opposite)';
+        document.getElementById('t4-comp2-eq').innerHTML = `W<sub>&parallel;</sub> = W sin(&theta;) = ${t4Mag} &times; sin(${t4Ang}&deg;)`;
+        document.getElementById('t4-comp2-res').textContent = quizMode ? 'W∥ = ??? N' : `W∥ = ${cSin.toFixed(1)} N`;
+      }
+    }
+
+    function drawTab4() {
+      const canvas = document.getElementById('canvas-3');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      if (t4Mode === 'standard') {
+        const scale = Math.max(1.5, Math.min((width - 140) / 165, (height - 115) / 165));
+        const originX = Math.max(75, width * 0.2);
+        const originY = height - Math.max(60, height * 0.17);
+
+        const step = 25 * scale;
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.32)';
+        ctx.lineWidth = 1;
+        for (let x = originX % step; x < width; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+        }
+        for (let y = originY % step; y < height; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(originX - 20, originY); ctx.lineTo(width - 20, originY);
+        ctx.moveTo(originX, originY + 20); ctx.lineTo(originX, 20);
+        ctx.stroke();
+
+        const rad = (t4Ang * Math.PI) / 180;
+        const fx = t4Mag * Math.cos(rad);
+        const fy = t4Mag * Math.sin(rad);
+        const tipX = originX + fx * scale;
+        const tipY = originY - fy * scale;
+
+        // Dashed projections + right angle marker
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY); ctx.lineTo(tipX, originY);
+        ctx.moveTo(tipX, tipY); ctx.lineTo(originX, tipY);
+        ctx.stroke();
+        ctx.restore();
+
+        if (t4Ang > 3 && t4Ang < 87) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+          ctx.strokeRect(tipX - 11, originY - 11, 11, 11);
+        }
+
+        // Fx (Emerald)
+        drawArrow(ctx, originX, originY, tipX, originY, '#34d399', 4.5, 15);
+        drawPillLabel(ctx, quizMode ? 'Fₓ = F cos θ' : `Fₓ = ${fx.toFixed(1)} N`, (originX + tipX) / 2, originY + 22, 'rgba(16, 185, 129, 0.2)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+
+        // Fy (Amber)
+        drawArrow(ctx, originX, originY, originX, tipY, '#fbbf24', 4.5, 15);
+        drawPillLabel(ctx, quizMode ? 'Fᵧ = F sin θ' : `Fᵧ = ${fy.toFixed(1)} N`, originX - 48, (originY + tipY) / 2, 'rgba(245, 158, 11, 0.2)', '#fcd34d', 'rgba(251, 191, 36, 0.5)');
+
+        // Main Vector F (Rose)
+        drawArrow(ctx, originX, originY, tipX, tipY, '#fb7185', 5, 18);
+        drawPillLabel(ctx, `F = ${t4Mag} N`, (originX + tipX) / 2 - 22, (originY + tipY) / 2 - 16, 'rgba(244, 63, 94, 0.25)', '#fda4af', 'rgba(251, 113, 133, 0.6)');
+
+        if (t4Ang > 0) {
+          const arcR = Math.min(44, (tipX - originX) * 0.45);
+          ctx.save();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(originX, originY, arcR, -rad, 0); ctx.stroke();
+          ctx.fillStyle = '#22d3ee';
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.fillText(`θ=${t4Ang}°`, originX + arcR + 10, originY - 8);
+          ctx.restore();
+        }
+        canvas._t4Handle = { originX, originY, scale, tipX, tipY };
+      } else {
+        // INCLINED PLANE MODE
+        const rad = (t4Ang * Math.PI) / 180;
+        const rampLen = Math.min(width * 0.68, 430);
+        const baseLeftX = (width - rampLen) / 2;
+        const baseY = height - 55;
+        const rampTopX = baseLeftX + rampLen * Math.cos(rad);
+        const rampTopY = baseY - rampLen * Math.sin(rad);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(baseLeftX, baseY);
+        ctx.lineTo(rampTopX, baseY);
+        ctx.lineTo(rampTopX, rampTopY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (t4Ang > 2) {
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(baseLeftX, baseY, 42, -rad, 0); ctx.stroke();
+          ctx.fillStyle = '#22d3ee';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillText(`θ=${t4Ang}°`, baseLeftX + 50, baseY - 8);
+        }
+        ctx.restore();
+
+        const midDist = rampLen * 0.52;
+        const contactX = baseLeftX + midDist * Math.cos(rad);
+        const contactY = baseY - midDist * Math.sin(rad);
+        const bw = 60, bh = 38;
+
+        ctx.save();
+        ctx.translate(contactX, contactY);
+        ctx.rotate(-rad);
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-bw / 2, -bh, bw, bh, 6); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const comX = contactX - (bh / 2) * Math.sin(rad);
+        const comY = contactY - (bh / 2) * Math.cos(rad);
+        const wScale = Math.max(1.1, Math.min(1.75, (height * 0.44) / 150));
+        const wPx = t4Mag * wScale;
+
+        const wTipX = comX, wTipY = comY + wPx;
+        const wPerpMag = t4Mag * Math.cos(rad);
+        const wParaMag = t4Mag * Math.sin(rad);
+
+        const perpTipX = comX + (wPerpMag * wScale) * Math.sin(rad);
+        const perpTipY = comY + (wPerpMag * wScale) * Math.cos(rad);
+        const paraTipX = comX - (wParaMag * wScale) * Math.cos(rad);
+        const paraTipY = comY + (wParaMag * wScale) * Math.sin(rad);
+
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(wTipX, wTipY); ctx.lineTo(perpTipX, perpTipY);
+        ctx.moveTo(wTipX, wTipY); ctx.lineTo(paraTipX, paraTipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // W_perp (Emerald)
+        drawArrow(ctx, comX, comY, perpTipX, perpTipY, '#34d399', 4, 14);
+        drawPillLabel(ctx, quizMode ? 'W cos θ' : `W⊥ = ${wPerpMag.toFixed(1)} N`, perpTipX + 46, perpTipY + 10, 'rgba(16, 185, 129, 0.22)', '#6ee7b7', 'rgba(52, 211, 153, 0.5)');
+
+        // W_parallel (Amber)
+        drawArrow(ctx, comX, comY, paraTipX, paraTipY, '#fbbf24', 4, 14);
+        drawPillLabel(ctx, quizMode ? 'W sin θ' : `W∥ = ${wParaMag.toFixed(1)} N`, paraTipX - 46, paraTipY + 8, 'rgba(245, 158, 11, 0.22)', '#fcd34d', 'rgba(251, 191, 36, 0.5)');
+
+        // Weight W (Rose)
+        drawArrow(ctx, comX, comY, wTipX, wTipY, '#fb7185', 4.8, 17);
+        drawPillLabel(ctx, `W = ${t4Mag} N`, wTipX, wTipY + 17, 'rgba(244, 63, 94, 0.25)', '#fda4af', 'rgba(251, 113, 133, 0.6)');
+
+        if (t4Ang > 4) {
+          ctx.save();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(comX, comY, 32, Math.PI / 2 - rad, Math.PI / 2); ctx.stroke();
+          ctx.fillStyle = '#22d3ee';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillText('θ', comX + 11, comY + 42);
+          ctx.restore();
+        }
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(comX, comY, 4.5, 0, Math.PI * 2); ctx.fill();
+        canvas._t4Handle = null;
+      }
+    }
+
+    function initTab4Events() {
+      const canvas = document.getElementById('canvas-3');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const onDown = (e) => {
+        if (t4Mode !== 'standard' || !canvas._t4Handle) return;
+        const p = getPos(e);
+        if (Math.hypot(p.x - canvas._t4Handle.tipX, p.y - canvas._t4Handle.tipY) < 25) t4Dragging = true;
+      };
+
+      const onMove = (e) => {
+        if (!t4Dragging || !canvas._t4Handle) return;
+        e.preventDefault();
+        const p = getPos(e);
+        const { originX, originY, scale } = canvas._t4Handle;
+        const dx = Math.max(0, p.x - originX);
+        const dy = Math.max(0, originY - p.y);
+        t4Mag = Math.max(20, Math.min(150, Math.round(Math.hypot(dx, dy) / scale / 5) * 5));
+        t4Ang = Math.max(0, Math.min(85, Math.round((Math.atan2(dy, dx) * 180) / Math.PI)));
+        document.getElementById('t4-slider-mag').value = t4Mag;
+        document.getElementById('t4-slider-ang').value = t4Ang;
+        onTab4Input();
+      };
+
+      const onUp = () => { t4Dragging = false; };
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    // =========================================================================
+    // RESIZE OBSERVER & MAIN LOOP
+    // =========================================================================
+    function drawAllActive() {
+      if (activeTab === 0) drawTab1();
+      else if (activeTab === 1) drawTab2();
+      else if (activeTab === 2) drawTab3();
+      else if (activeTab === 3) drawTab4();
+    }
+
+    let lastFrameTime = 0;
+    function mainLoop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000 || 0.016);
+      lastFrameTime = timestamp;
+
+      if (activeTab === 0 && t1Animating) {
+        t1Progress += dt * 0.45;
+        if (t1Progress >= 1) { t1Progress = 1; t1Animating = false; }
+        updateTab1Telemetry();
+        drawTab1();
+      }
+
+      if (activeTab === 2 && Math.abs(t3SlideT - t3SlideTarget) > 0.002) {
+        t3SlideT += (t3SlideTarget - t3SlideT) * Math.min(1, dt * 8);
+        if (Math.abs(t3SlideT - t3SlideTarget) <= 0.002) t3SlideT = t3SlideTarget;
+        drawTab3();
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      renderExamplesGrid();
+      initTab1Events();
+      initTab2Events();
+      initTab3Events();
+      initTab4Events();
+
+      updateTab1Telemetry();
+      updateTab2Math();
+      onTab3Input();
+      onTab4Input();
+
+      // Observe container resizes cleanly
+      const ro = new ResizeObserver(() => drawAllActive());
+      [0, 1, 2, 3].forEach(i => {
+        const el = document.getElementById(`canvas-wrap-${i}`);
+        if (el) ro.observe(el);
       });
-    }
 
-    function loadFrameWithoutHistory(url) {
-      if (simFrame.contentWindow) {
-        simFrame.contentWindow.location.replace(url);
-      } else {
-        simFrame.src = url;
-      }
-    }
-
-    function openSim(id, pushHistory = false) {
-      const sim = allSims.find(s => s.id === id);
-      if (!sim) {
-        closeSim(false);
-        return;
-      }
-
-      if (pushHistory) {
-        const url = new URL(window.location);
-        url.searchParams.set("sim", sim.id);
-        window.history.pushState({ sim: sim.id }, "", url);
-      }
-
-      document.title = `${sim.title} — A-Level Physics`;
-      activeSimTitle.textContent = `${sim.topic} • ${sim.title}`;
-      menuView.style.display = "none";
-      playerView.style.display = "flex";
-      loadFrameWithoutHistory(sim.file);
-    }
-
-    function closeSim(pushHistory = true) {
-      if (pushHistory) {
-        const url = new URL(window.location);
-        url.searchParams.delete("sim");
-        window.history.pushState({}, "", url);
-      }
-
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-
-      document.title = "A-Level Physics Simulations";
-      loadFrameWithoutHistory("about:blank");
-      playerView.style.display = "none";
-      menuView.style.display = "block";
-    }
-
-    function handleUrlRouting() {
-      const params = new URLSearchParams(window.location.search);
-      const simId = params.get("sim");
-      if (simId) {
-        openSim(simId, false);
-      } else {
-        closeSim(false);
-      }
-    }
-
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderCards();
-    });
-
-    backBtn.addEventListener("click", () => {
-      if (window.history.state && window.history.state.sim) {
-        window.history.back();
-      } else {
-        closeSim(true);
-      }
-    });
-
-    fullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    });
-
-    window.addEventListener("popstate", handleUrlRouting);
-
-    init();
+      switchTab(0);
+      requestAnimationFrame(mainLoop);
+    };
   </script>
 </body>
 </html>
