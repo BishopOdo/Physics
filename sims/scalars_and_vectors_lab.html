@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A-Level Physics: Scalars & Vectors</title>
+  <meta name="sim-topic" content="Mechanics" />
+  <meta name="description" content="Explore distance vs. displacement, right-angle vector addition, scale drawing with a virtual ruler and protractor, and resolving components on inclined planes." />
+  <title>Scalars, Vectors & Resolution</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +43,14 @@
       font-family: 'Inter', sans-serif;
       user-select: none;
       -webkit-user-select: none;
+    }
+    @media (max-width: 768px), (max-height: 680px) {
+      html, body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
     }
     input[type="range"] {
       -webkit-appearance: none;

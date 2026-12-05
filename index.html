@@ -3,17 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive A-Level Physics simulations and virtual labs for classroom demonstrations and independent study." />
   <title>A-Level Physics Simulations</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d16'/%3E%3Cpath d='M8 32 Q 16 12, 24 32 T 40 32 T 56 32' fill='none' stroke='%2338bdf8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23facc15'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
+      --bg: #090d16;
+      --surface: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
       --border: #334155;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.14);
+      --warn: #facc15;
+      --warn-soft: rgba(250, 204, 21, 0.14);
+      --danger: #f87171;
     }
 
     * {
@@ -33,7 +39,7 @@
     #menu-view {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
+      padding: 2.25rem 1.25rem 4rem;
     }
 
     header {
@@ -41,14 +47,14 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 1.5rem;
+      padding-bottom: 1.35rem;
     }
 
     h1 {
-      font-size: 1.85rem;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -56,16 +62,29 @@
     .subtitle {
       color: var(--text-muted);
       margin-top: 0.35rem;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
 
     .search-box {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.6rem 1rem;
+      padding: 0.58rem 2.2rem 0.58rem 0.95rem;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       width: 260px;
       outline: none;
       transition: border-color 0.15s;
@@ -75,20 +94,62 @@
       border-color: var(--accent);
     }
 
+    .kbd-hint {
+      position: absolute;
+      right: 0.65rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.08rem 0.35rem;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .search-box:focus + .kbd-hint {
+      opacity: 0;
+    }
+
+    .add-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 0.58rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 1.75rem;
     }
 
     .filter-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 0.45rem 0.95rem;
+      padding: 0.42rem 0.9rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s;
@@ -101,22 +162,28 @@
 
     .filter-btn.active {
       background: var(--accent);
-      color: #0f172a;
+      color: var(--bg);
       border-color: var(--accent);
       font-weight: 600;
     }
 
+    .sim-count {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1.15rem;
     }
 
     .card {
-      background: var(--surface);
+      position: relative;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.35rem;
+      padding: 1.3rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -129,55 +196,105 @@
     .card:hover {
       transform: translateY(-3px);
       border-color: var(--accent);
-      background: var(--surface-hover);
+      background: var(--card-hover);
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
     }
 
     .topic-badge {
       display: inline-block;
-      align-self: flex-start;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 0.25rem 0.6rem;
+      padding: 0.24rem 0.6rem;
       border-radius: 6px;
-      margin-bottom: 0.75rem;
+    }
+
+    .local-badge {
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .remove-local-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+      padding: 0 0.15rem;
+    }
+
+    .remove-local-btn:hover {
+      color: var(--danger);
     }
 
     .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 0.5rem;
+      font-size: 1.12rem;
+      margin-bottom: 0.45rem;
       line-height: 1.3;
     }
 
     .card p {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       line-height: 1.5;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
     }
 
     .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--accent);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding-top: 0.8rem;
     }
 
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 3rem;
+      padding: 3rem 1.5rem;
       color: var(--text-muted);
       background: var(--surface);
       border-radius: 12px;
       border: 1px dashed var(--border);
+    }
+
+    /* --- DRAG OVERLAY --- */
+    body.drag-over::after {
+      content: "Drop .html simulation file to launch or save";
+      position: fixed;
+      inset: 16px;
+      background: rgba(9, 13, 22, 0.9);
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent);
+      z-index: 300;
+      pointer-events: none;
     }
 
     /* --- FULLSCREEN SIM VIEW WITH DEDICATED BOTTOM BAR --- */
@@ -187,7 +304,7 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
-      background: #090d16;
+      background: var(--bg);
       z-index: 100;
       flex-direction: column;
     }
@@ -201,15 +318,15 @@
     }
 
     .bottom-bar {
-      height: 38px;
+      height: 40px;
       flex-shrink: 0;
-      background: #0f172a;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 12px;
-      gap: 12px;
+      gap: 10px;
     }
 
     .bar-title {
@@ -221,11 +338,18 @@
       text-overflow: ellipsis;
     }
 
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .pill-btn {
-      background: var(--surface);
-      color: #f8fafc;
+      background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.28rem 0.75rem;
+      padding: 0.28rem 0.72rem;
       border-radius: 6px;
       font-size: 0.8rem;
       font-weight: 600;
@@ -233,12 +357,186 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
+      text-decoration: none;
       transition: border-color 0.15s, background 0.15s;
     }
 
     .pill-btn:hover {
       border-color: var(--accent);
-      background: var(--surface-hover);
+      background: var(--card-hover);
+    }
+
+    /* --- ADD SIM MODAL --- */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.4rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .drop-zone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 0.85rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .gh-details {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .gh-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .status-msg {
+      margin-top: 0.65rem;
+      font-size: 0.83rem;
+      color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      #menu-view { padding: 1.5rem 1rem 3rem; }
+      .header-actions { width: 100%; }
+      .search-wrap { flex: 1; }
+      .search-box { width: 100%; }
+      .field-row { grid-template-columns: 1fr; }
+      .bar-title { display: none; }
     }
   </style>
 </head>
@@ -251,16 +549,26 @@
         <h1>A-Level Physics Interactive Demos</h1>
         <p class="subtitle">Select a simulation below to launch full-screen classroom view</p>
       </div>
-      <input
-        type="search"
-        id="search-input"
-        class="search-box"
-        placeholder="Search topics or demos..."
-        aria-label="Search simulations"
-      />
+      <div class="header-actions">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="search-input"
+            class="search-box"
+            placeholder="Search topics or demos..."
+            aria-label="Search simulations"
+          />
+          <span class="kbd-hint">/</span>
+        </div>
+        <button id="open-add-modal-btn" class="add-btn" title="Drop or paste a new HTML simulation">+ Add Sim</button>
+      </div>
     </header>
 
-    <div id="filter-bar" class="filter-bar"></div>
+    <div class="toolbar">
+      <div id="filter-bar" class="filter-bar"></div>
+      <div id="sim-count" class="sim-count"></div>
+    </div>
+
     <main id="sim-grid" class="grid"></main>
   </div>
 
@@ -268,40 +576,149 @@
   <div id="player-view">
     <iframe id="sim-frame" title="Physics Simulation"></iframe>
     <div class="bottom-bar">
-      <button id="back-btn" class="pill-btn" title="Return to simulation menu">
+      <button id="back-btn" class="pill-btn" title="Return to simulation menu (Esc)">
         ← All Simulations
       </button>
       <span id="active-sim-title" class="bar-title"></span>
-      <button id="fullscreen-btn" class="pill-btn" title="Toggle browser fullscreen">
-        ⛶ Fullscreen
-      </button>
+      <div class="bar-actions">
+        <a id="new-tab-btn" class="pill-btn" target="_blank" rel="noopener" title="Open simulation in a new browser tab">
+          ↗ Pop Out
+        </a>
+        <button id="fullscreen-btn" class="pill-btn" title="Toggle browser fullscreen">
+          ⛶ Fullscreen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / DROP SIM MODAL -->
+  <div id="add-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="add-modal-title">Add Simulation</h2>
+        <button id="close-modal-btn" class="close-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <label class="drop-zone" for="sim-file-input">
+        Click to choose an <strong>.html</strong> file, or drag &amp; drop one anywhere on the page
+        <input type="file" id="sim-file-input" accept=".html,.htm,text/html" hidden />
+      </label>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="sim-title-input">Title</label>
+          <input type="text" id="sim-title-input" placeholder="e.g. Projectile Motion" />
+        </div>
+        <div class="field">
+          <label for="sim-topic-input">Topic</label>
+          <input type="text" id="sim-topic-input" placeholder="e.g. Mechanics" value="Mechanics" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sim-desc-input">Short Description</label>
+        <input type="text" id="sim-desc-input" placeholder="One-line summary for the launcher card..." />
+      </div>
+
+      <div class="field">
+        <label for="sim-html-input">HTML Source (auto-filled from file, or paste from Gemini)</label>
+        <textarea id="sim-html-input" placeholder="<!DOCTYPE html><html>..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <a class="btn-secondary" href="https://github.com/bishopodo/Physics/upload/main/sims" target="_blank" rel="noopener">
+          Upload on GitHub ↗
+        </a>
+        <button id="save-local-btn" class="btn-primary">Save &amp; Launch Locally</button>
+      </div>
+
+      <details class="gh-details">
+        <summary>Optional: Commit directly to GitHub from this browser</summary>
+        <p style="margin-bottom: 0.6rem;">
+          Paste a fine-grained GitHub Personal Access Token (with <strong>Contents: Read &amp; Write</strong> on <code>bishopodo/Physics</code>).
+          It stays only in this browser's <code>localStorage</code>. GitHub Actions will automatically update <code>sims.json</code>.
+        </p>
+        <div class="field">
+          <label for="gh-token-input">GitHub Token (optional)</label>
+          <input type="password" id="gh-token-input" placeholder="github_pat_..." />
+        </div>
+        <button id="publish-gh-btn" class="btn-secondary" type="button">Commit to sims/ on GitHub</button>
+        <div id="gh-status" class="status-msg"></div>
+      </details>
     </div>
   </div>
 
   <script>
+    const LOCAL_SIMS_KEY = "physics_custom_sims_v1";
+    const GH_TOKEN_KEY = "physics_gh_token_v1";
+    const GH_REPO = "bishopodo/Physics";
+
     const menuView = document.getElementById("menu-view");
     const playerView = document.getElementById("player-view");
     const simFrame = document.getElementById("sim-frame");
     const simGrid = document.getElementById("sim-grid");
     const filterBar = document.getElementById("filter-bar");
+    const simCount = document.getElementById("sim-count");
     const searchInput = document.getElementById("search-input");
     const backBtn = document.getElementById("back-btn");
+    const newTabBtn = document.getElementById("new-tab-btn");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
     const activeSimTitle = document.getElementById("active-sim-title");
 
-    let allSims = [];
+    // Modal elements
+    const addModal = document.getElementById("add-modal");
+    const openAddModalBtn = document.getElementById("open-add-modal-btn");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+    const simFileInput = document.getElementById("sim-file-input");
+    const simTitleInput = document.getElementById("sim-title-input");
+    const simTopicInput = document.getElementById("sim-topic-input");
+    const simDescInput = document.getElementById("sim-desc-input");
+    const simHtmlInput = document.getElementById("sim-html-input");
+    const saveLocalBtn = document.getElementById("save-local-btn");
+    const ghTokenInput = document.getElementById("gh-token-input");
+    const publishGhBtn = document.getElementById("publish-gh-btn");
+    const ghStatus = document.getElementById("gh-status");
+
+    let repoSims = [];
     let activeTopic = "All";
     let searchQuery = "";
+    let currentBlobUrl = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getLocalSims() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_SIMS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalSims(sims) {
+      localStorage.setItem(LOCAL_SIMS_KEY, JSON.stringify(sims));
+    }
+
+    function getAllSims() {
+      return [...getLocalSims(), ...repoSims];
+    }
 
     async function init() {
+      ghTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
       try {
         const response = await fetch("sims.json", { cache: "no-cache" });
         if (!response.ok) {
           throw new Error(`HTTP ${response.status} (${response.statusText})`);
         }
-        allSims = await response.json();
+        repoSims = await response.json();
       } catch (err) {
-        simGrid.innerHTML = `<div class="empty-state">Error loading <code>sims.json</code>: ${err.message}</div>`;
+        simGrid.innerHTML = `<div class="empty-state">Error loading <code>sims.json</code>: ${escapeHtml(err.message)}</div>`;
         return;
       }
 
@@ -311,12 +728,16 @@
     }
 
     function renderFilters() {
-      const topics = ["All", ...new Set(allSims.map(s => s.topic))];
+      const sims = getAllSims();
+      const topics = ["All", ...new Set(sims.map(s => s.topic))];
+      if (!topics.includes(activeTopic)) activeTopic = "All";
+
       filterBar.innerHTML = topics.map(topic => `
         <button
           class="filter-btn ${topic === activeTopic ? "active" : ""}"
-          data-topic="${topic}"
-        >${topic}</button>
+          data-topic="${escapeHtml(topic)}"
+          aria-pressed="${topic === activeTopic}"
+        >${escapeHtml(topic)}</button>
       `).join("");
 
       filterBar.querySelectorAll(".filter-btn").forEach(btn => {
@@ -329,15 +750,20 @@
     }
 
     function renderCards() {
-      const filtered = allSims.filter(sim => {
+      const sims = getAllSims();
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = sims.filter(sim => {
         const matchesTopic = activeTopic === "All" || sim.topic === activeTopic;
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
+        const matchesSearch = !q ||
           sim.title.toLowerCase().includes(q) ||
           sim.description.toLowerCase().includes(q) ||
           sim.topic.toLowerCase().includes(q);
         return matchesTopic && matchesSearch;
       });
+
+      simCount.textContent = filtered.length === sims.length
+        ? `${sims.length} simulations`
+        : `Showing ${filtered.length} of ${sims.length}`;
 
       if (filtered.length === 0) {
         simGrid.innerHTML = `<div class="empty-state">No simulations match your filter.</div>`;
@@ -345,11 +771,19 @@
       }
 
       simGrid.innerHTML = filtered.map(sim => `
-        <a class="card" href="?sim=${encodeURIComponent(sim.id)}" data-id="${sim.id}">
+        <a class="card" href="?sim=${encodeURIComponent(sim.id)}" data-id="${escapeHtml(sim.id)}">
           <div>
-            <span class="topic-badge">${sim.topic}</span>
-            <h2>${sim.title}</h2>
-            <p>${sim.description}</p>
+            <div class="card-badges">
+              <span class="topic-badge">${escapeHtml(sim.topic)}</span>
+              ${sim.isLocal ? `
+                <span class="local-badge">
+                  Local
+                  <button class="remove-local-btn" data-remove="${escapeHtml(sim.id)}" title="Remove local simulation">&times;</button>
+                </span>
+              ` : ""}
+            </div>
+            <h2>${escapeHtml(sim.title)}</h2>
+            <p>${escapeHtml(sim.description)}</p>
           </div>
           <div class="card-footer">
             <span>Launch Simulation</span>
@@ -357,6 +791,17 @@
           </div>
         </a>
       `).join("");
+
+      simGrid.querySelectorAll(".remove-local-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = btn.dataset.remove;
+          saveLocalSims(getLocalSims().filter(s => s.id !== id));
+          renderFilters();
+          renderCards();
+        });
+      });
 
       simGrid.querySelectorAll(".card").forEach(card => {
         card.addEventListener("click", (e) => {
@@ -367,6 +812,7 @@
     }
 
     function loadFrameWithoutHistory(url) {
+      simFrame.removeAttribute("srcdoc");
       if (simFrame.contentWindow) {
         simFrame.contentWindow.location.replace(url);
       } else {
@@ -374,8 +820,15 @@
       }
     }
 
+    function revokeBlobUrl() {
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = null;
+      }
+    }
+
     function openSim(id, pushHistory = false) {
-      const sim = allSims.find(s => s.id === id);
+      const sim = getAllSims().find(s => s.id === id);
       if (!sim) {
         closeSim(false);
         return;
@@ -387,11 +840,20 @@
         window.history.pushState({ sim: sim.id }, "", url);
       }
 
+      revokeBlobUrl();
       document.title = `${sim.title} — A-Level Physics`;
       activeSimTitle.textContent = `${sim.topic} • ${sim.title}`;
       menuView.style.display = "none";
       playerView.style.display = "flex";
-      loadFrameWithoutHistory(sim.file);
+
+      if (sim.isLocal && sim.html) {
+        simFrame.srcdoc = sim.html;
+        currentBlobUrl = URL.createObjectURL(new Blob([sim.html], { type: "text/html" }));
+        newTabBtn.href = currentBlobUrl;
+      } else {
+        loadFrameWithoutHistory(sim.file);
+        newTabBtn.href = sim.file;
+      }
     }
 
     function closeSim(pushHistory = true) {
@@ -405,6 +867,7 @@
         document.exitFullscreen().catch(() => {});
       }
 
+      revokeBlobUrl();
       document.title = "A-Level Physics Simulations";
       loadFrameWithoutHistory("about:blank");
       playerView.style.display = "none";
@@ -421,6 +884,151 @@
       }
     }
 
+    // --- ADD / DROP SIM HELPERS ---
+    function slugify(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "custom_sim";
+    }
+
+    function parseSimMetadata(html, fallbackName = "") {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const title = doc.querySelector("title")?.textContent?.trim()
+        || doc.querySelector("h1, h2")?.textContent?.trim()
+        || fallbackName.replace(/\.html?$/i, "").replace(/[_-]+/g, " ")
+        || "Untitled Simulation";
+      const topic = doc.querySelector('meta[name="sim-topic"]')?.getAttribute("content")?.trim() || "Custom";
+      const desc = doc.querySelector('meta[name="description"]')?.getAttribute("content")?.trim()
+        || "Interactive physics simulation.";
+      return { title, topic, desc };
+    }
+
+    function openAddModalWithHtml(html = "", fileName = "") {
+      ghStatus.textContent = "";
+      if (html) {
+        simHtmlInput.value = html;
+        const meta = parseSimMetadata(html, fileName);
+        simTitleInput.value = meta.title;
+        simTopicInput.value = meta.topic;
+        simDescInput.value = meta.desc;
+      }
+      addModal.classList.add("open");
+    }
+
+    function handleFileDrop(file) {
+      if (!file || !/\.html?$/i.test(file.name)) return;
+      const reader = new FileReader();
+      reader.onload = () => openAddModalWithHtml(String(reader.result || ""), file.name);
+      reader.readAsText(file);
+    }
+
+    openAddModalBtn.addEventListener("click", () => openAddModalWithHtml());
+    closeModalBtn.addEventListener("click", () => addModal.classList.remove("open"));
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) addModal.classList.remove("open");
+    });
+
+    simFileInput.addEventListener("change", (e) => {
+      handleFileDrop(e.target.files?.[0]);
+      simFileInput.value = "";
+    });
+
+    simHtmlInput.addEventListener("blur", () => {
+      if (simHtmlInput.value && !simTitleInput.value) {
+        const meta = parseSimMetadata(simHtmlInput.value);
+        simTitleInput.value = meta.title;
+        simTopicInput.value = meta.topic;
+        simDescInput.value = meta.desc;
+      }
+    });
+
+    saveLocalBtn.addEventListener("click", () => {
+      const html = simHtmlInput.value.trim();
+      const title = simTitleInput.value.trim() || "Custom Simulation";
+      const topic = simTopicInput.value.trim() || "Custom";
+      const description = simDescInput.value.trim() || "Interactive physics simulation.";
+      if (!html) {
+        ghStatus.textContent = "Please drop an .html file or paste HTML source first.";
+        return;
+      }
+
+      const id = `local-${slugify(title)}-${Date.now().toString(36)}`;
+      const localSims = getLocalSims();
+      localSims.unshift({ id, topic, title, description, html, isLocal: true });
+      saveLocalSims(localSims);
+
+      addModal.classList.remove("open");
+      renderFilters();
+      renderCards();
+      openSim(id, true);
+    });
+
+    publishGhBtn.addEventListener("click", async () => {
+      const token = ghTokenInput.value.trim();
+      const html = simHtmlInput.value.trim();
+      const title = simTitleInput.value.trim() || "custom_sim";
+      if (!token) {
+        ghStatus.textContent = "Enter a GitHub Personal Access Token first.";
+        return;
+      }
+      if (!html) {
+        ghStatus.textContent = "Please drop an .html file or paste HTML source first.";
+        return;
+      }
+
+      localStorage.setItem(GH_TOKEN_KEY, token);
+      const filename = `${slugify(title)}.html`;
+      const path = `sims/${filename}`;
+      ghStatus.textContent = `Committing ${path} to GitHub...`;
+
+      try {
+        const encoded = btoa(unescape(encodeURIComponent(html)));
+        let sha;
+        const checkRes = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+        });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha;
+        }
+
+        const putRes = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${path}`, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Add simulation: ${title}`,
+            content: encoded,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+        ghStatus.textContent = `Committed ${path}! GitHub Actions will update sims.json shortly.`;
+      } catch (err) {
+        ghStatus.textContent = `GitHub error: ${err.message}`;
+      }
+    });
+
+    // Global drag & drop onto the page
+    window.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      document.body.classList.add("drag-over");
+    });
+    window.addEventListener("dragleave", (e) => {
+      if (e.relatedTarget === null) document.body.classList.remove("drag-over");
+    });
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      document.body.classList.remove("drag-over");
+      handleFileDrop(e.dataTransfer?.files?.[0]);
+    });
+
+    // Search & player controls
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       renderCards();
@@ -439,6 +1047,25 @@
         document.documentElement.requestFullscreen().catch(() => {});
       } else {
         document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenBtn.textContent = document.fullscreenElement ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && playerView.style.display !== "flex" && !addModal.classList.contains("open")) {
+        if (document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      } else if (e.key === "Escape") {
+        if (addModal.classList.contains("open")) {
+          addModal.classList.remove("open");
+        } else if (playerView.style.display === "flex" && !document.fullscreenElement) {
+          closeSim(true);
+        }
       }
     });
 

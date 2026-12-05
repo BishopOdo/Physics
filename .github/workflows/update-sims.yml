@@ -1,0 +1,108 @@
+name: Auto-index simulations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sims/*.html"
+      - "sims/*.htm"
+
+permissions:
+  contents: write
+
+jobs:
+  update-sims-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Rebuild sims.json from sims/
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+
+          const simsDir = "sims";
+          const manifestPath = "sims.json";
+
+          let existing = [];
+          try {
+            existing = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+          } catch {}
+
+          const byFile = new Map(existing.map((s) => [s.file, s]));
+          const files = fs
+            .readdirSync(simsDir)
+            .filter((f) => /\.html?$/i.test(f))
+            .sort((a, b) => a.localeCompare(b));
+
+          const decode = (str) =>
+            str
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">")
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'");
+
+          const extractMeta = (html, name) => {
+            const re = new RegExp(
+              `<meta[^>]+name=["']${name}["'][^>]+content=["']([^"']+)["']|<meta[^>]+content=["']([^"']+)["'][^>]+name=["']${name}["']`,
+              "i"
+            );
+            const m = html.match(re);
+            return m ? decode((m[1] || m[2]).trim()) : "";
+          };
+
+          const slugify = (name) =>
+            name
+              .replace(/\.html?$/i, "")
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "");
+
+          // Keep existing order first, then append newly discovered files
+          const result = [];
+          const seen = new Set();
+
+          for (const item of existing) {
+            const filename = path.basename(item.file || "");
+            if (files.includes(filename)) {
+              result.push(item);
+              seen.add(filename);
+            }
+          }
+
+          for (const filename of files) {
+            if (seen.has(filename)) continue;
+            const filePath = `${simsDir}/${filename}`;
+            const html = fs.readFileSync(filePath, "utf8");
+            const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+            const fallbackTitle = filename
+              .replace(/\.html?$/i, "")
+              .replace(/[_-]+/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase());
+
+            result.push({
+              id: slugify(filename),
+              topic: extractMeta(html, "sim-topic") || "Physics",
+              title: titleMatch ? decode(titleMatch[1].trim()) : fallbackTitle,
+              description:
+                extractMeta(html, "description") ||
+                "Interactive A-Level Physics simulation.",
+              file: filePath,
+            });
+          }
+
+          fs.writeFileSync(manifestPath, JSON.stringify(result, null, 2) + "\n");
+          EOF
+
+      - name: Commit updated sims.json if changed
+        run: |
+          if [ -n "$(git status --porcelain sims.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sims.json
+            git commit -m "Auto-update sims.json [skip ci]"
+            git push
+          fi

@@ -18,34 +18,34 @@
     "topic": "Mechanics & Oscillations",
     "title": "SHM & Circular Motion",
     "description": "Visualise the connection between uniform circular motion and simple harmonic motion, including phase relationships, displacement, velocity, and acceleration.",
-    "file": "sims/shm and circular motion.html"
+    "file": "sims/shm_and_circular_motion.html"
   },
   {
     "id": "formation-stationary-waves",
     "topic": "Waves",
     "title": "Formation of Stationary Waves",
     "description": "Observe the superposition of two progressive waves travelling in opposite directions to form nodes and antinodes.",
-    "file": "sims/Formation of stationary waves.html"
+    "file": "sims/formation_of_stationary_waves.html"
   },
   {
     "id": "harmonics-stationary-waves",
     "topic": "Waves",
     "title": "Harmonics in Stationary Waves",
     "description": "Compare the fundamental frequency and higher harmonic modes on a vibrating string, exploring wavelength and frequency relationships.",
-    "file": "sims/harmonics in stationary waves.html"
+    "file": "sims/harmonics_in_stationary_waves.html"
   },
   {
     "id": "resonance-stationary-waves",
     "topic": "Waves",
     "title": "Resonance in Stationary Waves",
     "description": "Investigate how driving frequencies match natural frequencies to produce maximum amplitude resonance in stationary wave systems.",
-    "file": "sims/resonance in stationary waves.html"
+    "file": "sims/resonance_in_stationary_waves.html"
   },
   {
     "id": "kundts-tube",
     "topic": "Waves",
     "title": "Longitudinal Stationary Waves (Kundt's Tube)",
     "description": "Examine longitudinal particle displacement and pressure nodes inside a resonant air column.",
-    "file": "sims/Longitudinal stationary waves (Kundt's Tube).html"
+    "file": "sims/longitudinal_stationary_waves.html"
   }
 ]
