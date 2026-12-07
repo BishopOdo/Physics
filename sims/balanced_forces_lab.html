@@ -410,7 +410,7 @@
           </div>
         </div>
         <p class="note-text" style="margin-top:9px;">
-          Because the total cord length is fixed, adding mass pulls that side down and lifts the other sides smoothly until the knot reaches its new equilibrium position (provided no single weight exceeds the sum of the other two).
+          Each of the three strings has a fixed individual length. Changing the masses smoothly shifts the knot to its new calculated equilibrium position while keeping the middle mass bounded between the two pulleys.
         </p>
       </div>
     </div>
@@ -736,18 +736,17 @@
   }
 
   // =========================================================================
-  // TAB 1: TWO-PULLEY EQUILIBRIUM (CONSTANT STRING LENGTH + DAMPED DYNAMICS)
+  // TAB 1: TWO-PULLEY EQUILIBRIUM (FIXED STRING LENGTHS + SMOOTH TWEENING)
   // =========================================================================
   const pulleyState = {
-    m1: 300, // grams
-    m2: 400,
-    m3: 300,
-    // Dynamic knot coordinates in normalized board space (0..1)
-    // Board span between pulleys is D_NORM = 1.0 units
+    m1: 300, // grams (Left)
+    m2: 400, // grams (Centre)
+    m3: 300, // grams (Right)
     kx: 0.5,
     ky: 0.34,
-    vx: 0,
-    vy: 0,
+    targetKx: 0.5,
+    targetKy: 0.34,
+    wasClamped: false,
     initialized: false
   };
 
@@ -755,13 +754,56 @@
   const sM2 = document.getElementById('slider-m2');
   const sM3 = document.getElementById('slider-m3');
 
-  function setPulleyMasses(m1, m2, m3) {
-    pulleyState.m1 = Math.max(100, Math.min(800, Math.round(m1 / 10) * 10));
-    pulleyState.m2 = Math.max(100, Math.min(800, Math.round(m2 / 10) * 10));
-    pulleyState.m3 = Math.max(100, Math.min(800, Math.round(m3 / 10) * 10));
-    sM1.value = pulleyState.m1;
-    sM2.value = pulleyState.m2;
-    sM3.value = pulleyState.m3;
+  function isValidPulleyMasses(m1, m2, m3) {
+    if (m1 + m3 <= m2 + 10) return false;
+    if (m2 > 0.88 * (m1 + m3)) return false;
+    const cosTh1 = (m1 * m1 + m2 * m2 - m3 * m3) / (2 * m1 * m2);
+    const cosTh2 = (m3 * m3 + m2 * m2 - m1 * m1) / (2 * m3 * m2);
+    const minCos = Math.cos((76 * Math.PI) / 180); // keep both angles <= 76 deg so knot stays strictly between pulleys
+    return cosTh1 >= minCos && cosTh2 >= minCos && cosTh1 <= 0.995 && cosTh2 <= 0.995;
+  }
+
+  function setPulleyMasses(m1, m2, m3, changedKey = null) {
+    let vals = {
+      m1: Math.max(100, Math.min(800, Math.round(m1 / 10) * 10)),
+      m2: Math.max(100, Math.min(800, Math.round(m2 / 10) * 10)),
+      m3: Math.max(100, Math.min(800, Math.round(m3 / 10) * 10))
+    };
+
+    let clamped = false;
+    if (!isValidPulleyMasses(vals.m1, vals.m2, vals.m3) && changedKey) {
+      const desired = vals[changedKey];
+      let bestVal = null;
+      let bestDist = Infinity;
+      for (let v = 100; v <= 800; v += 10) {
+        const test = { ...vals, [changedKey]: v };
+        if (isValidPulleyMasses(test.m1, test.m2, test.m3)) {
+          const d = Math.abs(v - desired);
+          if (d < bestDist) {
+            bestDist = d;
+            bestVal = v;
+          }
+        }
+      }
+      if (bestVal !== null) {
+        vals[changedKey] = bestVal;
+        clamped = true;
+      }
+    }
+
+    pulleyState.m1 = vals.m1;
+    pulleyState.m2 = vals.m2;
+    pulleyState.m3 = vals.m3;
+    pulleyState.wasClamped = clamped;
+    sM1.value = vals.m1;
+    sM2.value = vals.m2;
+    sM3.value = vals.m3;
+
+    const eq = computeEquilibriumKnot(vals.m1, vals.m2, vals.m3);
+    if (eq.valid) {
+      pulleyState.targetKx = eq.x;
+      pulleyState.targetKy = eq.y;
+    }
     updatePulleyUI();
   }
 
@@ -772,42 +814,28 @@
     document.getElementById('val-m3').textContent = `${m3} g (${(m3 * G / 1000).toFixed(2)} N)`;
   }
 
-  sM1.addEventListener('input', () => setPulleyMasses(+sM1.value, pulleyState.m2, pulleyState.m3));
-  sM2.addEventListener('input', () => setPulleyMasses(pulleyState.m1, +sM2.value, pulleyState.m3));
-  sM3.addEventListener('input', () => setPulleyMasses(pulleyState.m1, pulleyState.m2, +sM3.value));
+  sM1.addEventListener('input', () => setPulleyMasses(+sM1.value, pulleyState.m2, pulleyState.m3, 'm1'));
+  sM2.addEventListener('input', () => setPulleyMasses(pulleyState.m1, +sM2.value, pulleyState.m3, 'm2'));
+  sM3.addEventListener('input', () => setPulleyMasses(pulleyState.m1, pulleyState.m2, +sM3.value, 'm3'));
 
   document.getElementById('preset-345').addEventListener('click', () => setPulleyMasses(300, 500, 400));
   document.getElementById('preset-sym').addEventListener('click', () => setPulleyMasses(300, 400, 300));
 
   function computeEquilibriumKnot(m1, m2, m3) {
-    // Check triangle inequality
-    if (m1 >= m2 + m3) {
-      return { valid: false, x: 0.08, y: 0.14 };
-    }
-    if (m3 >= m1 + m2) {
-      return { valid: false, x: 0.92, y: 0.14 };
-    }
-    if (m2 >= m1 + m3) {
-      return { valid: false, x: 0.5, y: 0.95 };
+    if (!isValidPulleyMasses(m1, m2, m3)) {
+      return { valid: false, x: pulleyState.targetKx, y: pulleyState.targetKy };
     }
 
-    // Cosine rule on force triangle (sides T1=m1, T2=m2, T3=m3)
-    // Angle theta1 is angle of left string from upward vertical:
-    // T3^2 = T1^2 + T2^2 - 2*T1*T2*cos(theta1) -> wait:
-    // Horizontal: m1 sin(th1) = m3 sin(th2)
-    // Vertical:   m1 cos(th1) + m3 cos(th2) = m2
+    // Cosine rule on force triangle (Horizontal: m1 sin(th1) = m3 sin(th2), Vertical: m1 cos(th1) + m3 cos(th2) = m2)
     const cosTh1 = (m1 * m1 + m2 * m2 - m3 * m3) / (2 * m1 * m2);
     const cosTh2 = (m3 * m3 + m2 * m2 - m1 * m1) / (2 * m3 * m2);
     const th1 = Math.acos(Math.max(-1, Math.min(1, cosTh1)));
     const th2 = Math.acos(Math.max(-1, Math.min(1, cosTh2)));
 
-    // Geometry between pulleys at (0,0) and (1,0):
-    // Left string goes down-right at angle th1 from vertical -> slope dy/dx = cot(th1)
-    // Right string goes down-left at angle th2 from vertical -> slope dy/dx = -cot(th2)
     const sin1 = Math.sin(th1), cos1 = Math.cos(th1);
-    const sin2 = Math.sin(th2), cos2 = Math.cos(th2);
+    const sin2 = Math.sin(th2);
     const denom = Math.sin(th1 + th2);
-    if (denom < 1e-4) return { valid: false, x: 0.5, y: 0.95 };
+    if (denom < 1e-4) return { valid: false, x: 0.5, y: 0.5 };
 
     const L1 = sin2 / denom;
     const x = L1 * sin1;
@@ -820,69 +848,24 @@
     const eq = computeEquilibriumKnot(pulleyState.m1, pulleyState.m2, pulleyState.m3);
     pulleyState.kx = eq.x;
     pulleyState.ky = eq.y;
+    pulleyState.targetKx = eq.x;
+    pulleyState.targetKy = eq.y;
     pulleyState.initialized = true;
     updatePulleyUI();
   }
 
   function stepPulley(dt) {
-    const { m1, m2, m3 } = pulleyState;
-    // Physical simulation of knot in normalized pulley span (pulley 1 at (0,0), pulley 2 at (1,0))
-    // Substep for rock-solid stability
-    const steps = 8;
-    const sdt = dt / steps;
-
-    for (let i = 0; i < steps; i++) {
-      let { kx, ky, vx, vy } = pulleyState;
-
-      // Vector from knot to left pulley (0,0)
-      const dx1 = 0 - kx;
-      const dy1 = 0 - ky;
-      const dist1 = Math.max(0.03, Math.hypot(dx1, dy1));
-      const ux1 = dx1 / dist1;
-      const uy1 = dy1 / dist1;
-
-      // Vector from knot to right pulley (1,0)
-      const dx2 = 1 - kx;
-      const dy2 = 0 - ky;
-      const dist2 = Math.max(0.03, Math.hypot(dx2, dy2));
-      const ux2 = dx2 / dist2;
-      const uy2 = dy2 / dist2;
-
-      // Net force proportional to tensions (m1, m3 along strings, m2 downward)
-      // Plus slight velocity-dependent friction at pulleys so oscillations settle naturally
-      const fx = m1 * ux1 + m3 * ux2;
-      const fy = m1 * uy1 + m3 * uy2 + m2;
-
-      // Effective inertial mass scales with total mass
-      const mTotal = m1 + m2 + m3;
-      const accelScale = 2.6 / mTotal;
-      const damping = 4.2;
-
-      vx = (vx + fx * accelScale * sdt) * Math.exp(-damping * sdt);
-      vy = (vy + fy * accelScale * sdt) * Math.exp(-damping * sdt);
-
-      kx += vx * sdt;
-      ky += vy * sdt;
-
-      // Keep knot inside realistic physical bounds (cannot pass through pulleys or ceiling)
-      if (ky < 0.04) { ky = 0.04; if (vy < 0) vy = 0; }
-      if (ky > 0.95) { ky = 0.95; if (vy > 0) vy = 0; }
-      if (kx < 0.05) { kx = 0.05; if (vx < 0) vx = 0; }
-      if (kx > 0.95) { kx = 0.95; if (vx > 0) vx = 0; }
-
-      // Prevent string length from going negative (mass hitting pulley)
-      const L_total = 1.62;
-      if (dist1 + dist2 > L_total - 0.14) {
-        // Soft pull back toward center if near full cord extension
-        kx += (0.5 - kx) * 0.05;
-        ky *= 0.98;
-      }
-
-      pulleyState.kx = kx;
-      pulleyState.ky = ky;
-      pulleyState.vx = vx;
-      pulleyState.vy = vy;
+    const dx = pulleyState.targetKx - pulleyState.kx;
+    const dy = pulleyState.targetKy - pulleyState.ky;
+    if (Math.hypot(dx, dy) < 1e-4) {
+      pulleyState.kx = pulleyState.targetKx;
+      pulleyState.ky = pulleyState.targetKy;
+      return;
     }
+    // Smooth exponential tween (zero oscillation or judder)
+    const alpha = 1 - Math.exp(-10 * dt);
+    pulleyState.kx += dx * alpha;
+    pulleyState.ky += dy * alpha;
   }
 
   function renderPulley() {
@@ -895,29 +878,31 @@
     const W2 = (m2 * G) / 1000;
     const W3 = (m3 * G) / 1000;
 
-    // Layout geometry
+    // Layout geometry (scaled so all 3 hanging masses always fit comfortably on laptop screens)
     const rigAreaW = showTriangle ? W * 0.64 : W * 0.92;
-    const boardMarginX = Math.max(75, rigAreaW * 0.14);
-    const p1x = boardMarginX;
-    const p2x = rigAreaW - boardMarginX;
-    const spanPx = Math.max(180, p2x - p1x);
-    const py = Math.max(85, H * 0.15);
-    const pulleyR = 17;
+    const maxSpanByW = Math.max(180, rigAreaW * 0.66);
+    const maxSpanByH = Math.max(180, (H - 170) * 0.82);
+    const spanPx = Math.min(310, maxSpanByW, maxSpanByH);
+    const rigCenterX = rigAreaW * 0.5;
+    const p1x = rigCenterX - spanPx / 2;
+    const p2x = rigCenterX + spanPx / 2;
+    const py = Math.max(68, H * 0.12);
+    const pulleyR = 16;
 
     // Knot position in pixels
     const knotX = p1x + kx * spanPx;
     const knotY = py + ky * spanPx;
 
-    // Constant total string length!
-    // L_left_hanger + L_left_diag = L_CONST
-    // L_right_hanger + L_right_diag = L_CONST
-    // L_centre_hanger = L_CENTRE_CONST
+    // Constant individual string lengths (inextensible strings):
+    // String 1 (left):   L_diag1 + hangLen1 = totalLeftCord (constant)
+    // String 3 (right):  L_diag2 + hangLen3 = totalRightCord (constant)
+    // String 2 (centre): hangLen2 = constant
     const L_diag1 = Math.hypot(knotX - p1x, knotY - py);
     const L_diag2 = Math.hypot(p2x - knotX, knotY - py);
-    const totalSideCord = spanPx * 1.38;
-    const hangLen1 = Math.max(36, Math.min(H - py - 85, totalSideCord - L_diag1));
-    const hangLen3 = Math.max(36, Math.min(H - py - 85, totalSideCord - L_diag2));
-    const hangLen2 = Math.max(44, Math.min(H - knotY - 75, spanPx * 0.34));
+    const totalSideCord = spanPx * 1.15;
+    const hangLen1 = totalSideCord - L_diag1;
+    const hangLen3 = totalSideCord - L_diag2;
+    const hangLen2 = Math.min(46, Math.max(28, spanPx * 0.18));
 
     const h1x = p1x - pulleyR;
     const h1y = py + hangLen1;
@@ -1195,7 +1180,7 @@
     const upFy = W1 * Math.cos(th1Rad) + W3 * Math.cos(th2Rad);
     const netFy = upFy - W2;
     const eqCheck = computeEquilibriumKnot(m1, m2, m3);
-    const speed = Math.hypot(pulleyState.vx, pulleyState.vy);
+    const distToTarget = Math.hypot(pulleyState.targetKx - pulleyState.kx, pulleyState.targetKy - pulleyState.ky);
 
     document.getElementById('read-th1').textContent = `${th1Deg.toFixed(1)}°`;
     document.getElementById('read-th2').textContent = `${th2Deg.toFixed(1)}°`;
@@ -1203,12 +1188,12 @@
     document.getElementById('read-tx').textContent = `${netFx.toFixed(2)} N`;
 
     const statusEl = document.getElementById('pulley-status');
-    if (!eqCheck.valid) {
+    if (pulleyState.wasClamped) {
       statusEl.className = 'status-banner status-unbal';
-      statusEl.textContent = 'No Equilibrium Possible: One weight ≥ sum of the other two!';
-    } else if (speed > 0.015 || Math.abs(netFy) > 0.08 || Math.abs(netFx) > 0.08) {
+      statusEl.textContent = 'Limit reached: masses bounded so the knot stays between the pulleys.';
+    } else if (distToTarget > 0.005) {
       statusEl.className = 'status-banner status-unbal';
-      statusEl.textContent = `Settling toward new equilibrium... (ΣF = ${Math.hypot(netFx, netFy).toFixed(2)} N)`;
+      statusEl.textContent = 'Animating to calculated equilibrium...';
     } else {
       statusEl.className = 'status-banner status-eq';
       statusEl.textContent = 'Equilibrium Reached: ΣFₓ = 0.00 N, ΣFᵧ = 0.00 N';
