@@ -330,7 +330,8 @@
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="pulley">1. Two-Pulley Equilibrium</button>
       <button class="tab-btn" data-tab="incline">2. Inclined Plane</button>
-      <button class="tab-btn" data-tab="motion">3. Terminal Velocity &amp; Drag</button>
+      <button class="tab-btn" data-tab="skydive">3. Skydiver &amp; Parachute</button>
+      <button class="tab-btn" data-tab="motion">4. Car Drag &amp; Braking</button>
     </nav>
   </header>
 
@@ -493,7 +494,70 @@
         </div>
       </div>
 
-      <!-- TAB 3 CONTROLS -->
+      <!-- TAB 3 CONTROLS: SKYDIVER & PARACHUTE -->
+      <div id="controls-skydive" class="tab-controls hidden">
+        <div class="card">
+          <h2>Skydiver &amp; Air Resistance</h2>
+          <div class="control-row">
+            <div class="control-label">
+              <span>Skydiver Mass (m)</span>
+              <span class="control-val" id="val-skymass">75 kg</span>
+            </div>
+            <input type="range" id="slider-skymass" min="50" max="120" step="5" value="75">
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span>Freefall Drag (k in Fᵈ = kv²)</span>
+              <span class="control-val" id="val-skyk">0.25 N s² m⁻²</span>
+            </div>
+            <input type="range" id="slider-skyk" min="0.15" max="0.45" step="0.01" value="0.25">
+          </div>
+          <div class="control-row">
+            <div class="control-label">
+              <span>Parachute Drag (k_chute)</span>
+              <span class="control-val" id="val-chutek">22 N s² m⁻²</span>
+            </div>
+            <input type="range" id="slider-chutek" min="10" max="35" step="1" value="22">
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="action-btn primary" id="btn-sky-playpause">Pause</button>
+            <button class="action-btn" id="btn-sky-chute">Open Parachute</button>
+            <button class="action-btn" id="btn-sky-reset">Jump Again (v = 0)</button>
+          </div>
+        </div>
+
+        <div id="skydive-status" class="status-banner status-unbal">
+          Freefall Accelerating: W &gt; Fᵈ (drag rising with v²)
+        </div>
+
+        <div class="card">
+          <h2>Live Fall Kinematics</h2>
+          <div class="readout-grid">
+            <div class="readout-box">
+              <span class="lbl">Fall Speed (v)</span>
+              <span class="num" id="read-sky-vel">0.0 m/s</span>
+            </div>
+            <div class="readout-box">
+              <span class="lbl">Terminal Vel (√(mg/k))</span>
+              <span class="num" id="read-sky-vterm">54.2 m/s</span>
+            </div>
+            <div class="readout-box">
+              <span class="lbl">Air Drag (Fᵈ = kv²)</span>
+              <span class="num" id="read-sky-drag">0 N</span>
+            </div>
+            <div class="readout-box">
+              <span class="lbl">Accel (+ down)</span>
+              <span class="num" id="read-sky-acc">+9.81 m/s²</span>
+            </div>
+          </div>
+          <p class="note-text" style="margin-top:9px;">
+            <strong>What this shows:</strong> In freefall, constant weight <strong>W = mg</strong> accelerates the skydiver downward while upward drag <strong>Fᵈ = kv²</strong> grows until <strong>Fᵈ = W</strong> (1st terminal velocity).
+            Opening the parachute hugely increases <strong>k</strong>, causing an upward resultant force that slows the fall to a lower, safe <strong>2nd terminal velocity</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB 4 CONTROLS -->
       <div id="controls-motion" class="tab-controls hidden">
         <div class="card">
           <h2>Propulsion &amp; Aerodynamic Drag</h2>
@@ -685,7 +749,8 @@
       const hints = {
         pulley: 'Hover over any hanging mass to click + / − buttons, or adjust sliders on the right.',
         incline: 'Drag the blue top handle to adjust ramp angle, drag the block along the slope, or use the sliders on the right.',
-        motion: 'Adjust Thrust or Drag Coefficient k to watch velocity approach terminal velocity (Fₜ = Fᵈ), or cut thrust to coast to rest.'
+        skydive: 'Watch freefall reach terminal velocity, then click Open Parachute to see the upward drag spike and lower terminal velocity.',
+        motion: 'Adjust Thrust or Drag Coefficient k to watch velocity approach terminal velocity (Fₜ = Fᵈ), or apply brakes to stop.'
       };
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1623,7 +1688,360 @@
       }
 
       // =========================================================================
-      // TAB 3: TERMINAL VELOCITY & VELOCITY-DEPENDENT DRAG (F_drag = k v^2)
+      // TAB 3: SKYDIVER & PARACHUTE (FREEFALL, DRAG = kv^2, 2 TERMINAL VELOCITIES)
+      // =========================================================================
+      const skydiveState = {
+        mass: 75,         // kg
+        kFree: 0.25,      // N s^2 m^-2
+        kChute: 22,       // N s^2 m^-2
+        vel: 0.0,         // downward speed m/s
+        dist: 0.0,        // distance fallen (m)
+        chuteOpen: false,
+        chuteAnim: 0.0,   // 0..1 visual canopy inflation
+        paused: false,
+        simTime: 0,
+        chuteOpenTime: null,
+        history: []
+      };
+
+      const sSkyMass = document.getElementById('slider-skymass');
+      const sSkyK = document.getElementById('slider-skyk');
+      const sChuteK = document.getElementById('slider-chutek');
+      const btnSkyPlay = document.getElementById('btn-sky-playpause');
+      const btnSkyChute = document.getElementById('btn-sky-chute');
+
+      function setChuteOpen(open) {
+        skydiveState.chuteOpen = open;
+        if (open && skydiveState.chuteOpenTime === null) {
+          skydiveState.chuteOpenTime = skydiveState.simTime;
+        } else if (!open) {
+          skydiveState.chuteOpenTime = null;
+        }
+        btnSkyChute.textContent = open ? 'Parachute: OPEN (Cut)' : 'Open Parachute';
+        btnSkyChute.style.background = open ? 'rgba(34, 197, 94, 0.25)' : '';
+        btnSkyChute.style.borderColor = open ? '#22c55e' : '';
+        btnSkyChute.style.color = open ? '#86efac' : '';
+      }
+
+      sSkyMass.addEventListener('input', () => {
+        skydiveState.mass = +sSkyMass.value;
+        document.getElementById('val-skymass').textContent = `${skydiveState.mass} kg`;
+      });
+      sSkyK.addEventListener('input', () => {
+        skydiveState.kFree = +sSkyK.value;
+        document.getElementById('val-skyk').textContent = `${skydiveState.kFree.toFixed(2)} N s² m⁻²`;
+      });
+      sChuteK.addEventListener('input', () => {
+        skydiveState.kChute = +sChuteK.value;
+        document.getElementById('val-chutek').textContent = `${skydiveState.kChute} N s² m⁻²`;
+      });
+
+      btnSkyPlay.addEventListener('click', () => {
+        skydiveState.paused = !skydiveState.paused;
+        btnSkyPlay.textContent = skydiveState.paused ? 'Resume' : 'Pause';
+      });
+
+      btnSkyChute.addEventListener('click', () => {
+        setChuteOpen(!skydiveState.chuteOpen);
+      });
+
+      document.getElementById('btn-sky-reset').addEventListener('click', () => {
+        skydiveState.vel = 0;
+        skydiveState.dist = 0;
+        skydiveState.simTime = 0;
+        skydiveState.chuteAnim = 0;
+        skydiveState.history = [];
+        setChuteOpen(false);
+      });
+
+      function stepSkydive(dt) {
+        // Smooth canopy inflation animation
+        const targetAnim = skydiveState.chuteOpen ? 1 : 0;
+        skydiveState.chuteAnim += (targetAnim - skydiveState.chuteAnim) * (1 - Math.exp(-10 * dt));
+
+        if (skydiveState.paused) return;
+
+        // 1.4x time scale so terminal velocity is reached cleanly in ~10 seconds
+        const physDt = dt * 1.4;
+        const steps = 12;
+        const h = physDt / steps;
+        const kActive = skydiveState.chuteOpen ? skydiveState.kChute : skydiveState.kFree;
+        const weight = skydiveState.mass * G;
+
+        for (let i = 0; i < steps; i++) {
+          const v = skydiveState.vel;
+          const fDrag = kActive * v * v;
+          const fNet = weight - fDrag; // downward positive
+          const acc = fNet / skydiveState.mass;
+          let nextV = v + acc * h;
+          if (nextV < 0) nextV = 0;
+          skydiveState.vel = nextV;
+          skydiveState.dist += nextV * h;
+        }
+
+        skydiveState.simTime += physDt;
+        if (skydiveState.history.length === 0 || skydiveState.simTime - skydiveState.history[skydiveState.history.length - 1].t >= 0.08) {
+          skydiveState.history.push({ t: skydiveState.simTime, v: skydiveState.vel });
+          if (skydiveState.history.length > 260) skydiveState.history.shift();
+        }
+      }
+
+      function renderSkydive() {
+        const v = skydiveState.vel;
+        const weight = skydiveState.mass * G;
+        const kActive = skydiveState.chuteOpen ? skydiveState.kChute : skydiveState.kFree;
+        const fDrag = kActive * v * v;
+        const fNet = weight - fDrag;
+        const acc = fNet / skydiveState.mass;
+        const vTermFree = Math.sqrt(weight / skydiveState.kFree);
+        const vTermChute = Math.sqrt(weight / skydiveState.kChute);
+        const vTermActive = skydiveState.chuteOpen ? vTermChute : vTermFree;
+
+        // Sky backdrop with upward-scrolling clouds & wind streaks
+        const skyW = W > 760 ? W * 0.56 : W;
+        const diverX = skyW * 0.5;
+        const diverY = H * 0.48;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, skyW, H);
+        ctx.clip();
+
+        // Subtle cloud puffs scrolling upward as skydiver falls
+        const cloudPattern = [
+          { xFrac: 0.18, yOff: 40, r: 34 },
+          { xFrac: 0.78, yOff: 160, r: 42 },
+          { xFrac: 0.30, yOff: 310, r: 28 },
+          { xFrac: 0.72, yOff: 440, r: 36 },
+          { xFrac: 0.14, yOff: 560, r: 30 }
+        ];
+        const loopH = H + 160;
+        const scrollY = (skydiveState.dist * 5.5) % loopH;
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+        cloudPattern.forEach(c => {
+          const cy = ((c.yOff - scrollY) % loopH + loopH) % loopH - 80;
+          const cx = c.xFrac * skyW;
+          ctx.beginPath();
+          ctx.arc(cx, cy, c.r, 0, Math.PI * 2);
+          ctx.arc(cx + c.r * 0.7, cy + 6, c.r * 0.75, 0, Math.PI * 2);
+          ctx.arc(cx - c.r * 0.65, cy + 8, c.r * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Vertical airflow speed streaks
+        if (v > 2) {
+          const alpha = Math.min(0.45, v / 60);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+          ctx.lineWidth = 1.4;
+          for (let i = 0; i < 8; i++) {
+            const sx = ((i * 97 + 45) % Math.max(120, skyW - 40)) + 20;
+            const sy = ((i * 131 - skydiveState.dist * 12) % loopH + loopH) % loopH - 80;
+            const len = Math.min(55, v * 0.9);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx, sy + len);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Draw Parachute Canopy if open / animating
+        if (skydiveState.chuteAnim > 0.02) {
+          const a = skydiveState.chuteAnim;
+          const canopyR = 54 * a;
+          const canopyY = diverY - 76 * a - 14;
+          ctx.save();
+          // Suspension lines
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.75)';
+          ctx.lineWidth = 1.4;
+          [-0.92, -0.45, 0, 0.45, 0.92].forEach(frac => {
+            ctx.beginPath();
+            ctx.moveTo(diverX, diverY - 12);
+            ctx.lineTo(diverX + frac * canopyR, canopyY + 6);
+            ctx.stroke();
+          });
+
+          // Canopy dome
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.85)';
+          ctx.strokeStyle = '#fdba74';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(diverX, canopyY + 6, canopyR, Math.PI, 0, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw 2D Skydiver
+        ctx.save();
+        ctx.translate(diverX, diverY);
+        // Body
+        ctx.fillStyle = '#0284c7';
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-10, -14, 20, 28, 6);
+        ctx.fill();
+        ctx.stroke();
+        // Helmet
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, -22, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // Arms & legs (spread in freefall, tucked under chute)
+        const spread = 1 - skydiveState.chuteAnim * 0.65;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-10, -8);
+        ctx.lineTo(-24 * spread - 6, -14 * spread);
+        ctx.moveTo(10, -8);
+        ctx.lineTo(24 * spread + 6, -14 * spread);
+        ctx.moveTo(-6, 14);
+        ctx.lineTo(-14 * spread - 4, 28);
+        ctx.moveTo(6, 14);
+        ctx.lineTo(14 * spread + 4, 28);
+        ctx.stroke();
+        ctx.restore();
+
+        // Force Vectors on Skydiver
+        const maxArrowPx = Math.min(180, H * 0.30);
+        const fScale = maxArrowPx / Math.max(weight * 1.4, 900);
+
+        // Downward Weight W = mg
+        const wLen = Math.min(maxArrowPx, weight * fScale);
+        drawArrow(diverX, diverY + 14, diverX, diverY + 14 + wLen, '#f59e0b', 4, 12);
+        drawPillLabel(`Weight (mg) = ${weight.toFixed(0)} N`, diverX + 18, diverY + 14 + wLen * 0.65, '#fcd34d', 'rgba(15,23,42,0.92)', '#f59e0b', 'left');
+
+        // Upward Air Drag F_d = k v^2
+        if (fDrag > 5) {
+          const dLen = Math.min(maxArrowPx, fDrag * fScale);
+          const dragColor = fDrag > weight * 1.05 ? '#ef4444' : '#38bdf8';
+          const dragText = fDrag > weight * 1.05 ? '#fca5a5' : '#7dd3fc';
+          drawArrow(diverX, diverY - 22, diverX, diverY - 22 - dLen, dragColor, 4, 12);
+          drawPillLabel(`Drag (kv²) = ${fDrag.toFixed(0)} N`, diverX + 18, diverY - 22 - dLen * 0.65, dragText, 'rgba(15,23,42,0.92)', dragColor, 'left');
+        }
+
+        // Velocity readout pill next to skydiver
+        drawPillLabel(`v = ${v.toFixed(1)} m/s`, diverX - 24, diverY, '#38bdf8', 'rgba(15,23,42,0.94)', '#38bdf8', 'right');
+
+        // Live Velocity-Time Graph
+        const gw = W > 760 ? Math.min(390, W * 0.40) : Math.min(360, W - 32);
+        const gh = W > 760 ? Math.min(280, H - 70) : 165;
+        const gx = W > 760 ? W - gw - 20 : (W - gw) / 2;
+        const gy = W > 760 ? 32 : H - gh - 16;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(gx, gy, gw, gh, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('VELOCITY–TIME GRAPH (FREEFALL & PARACHUTE)', gx + 14, gy + 20);
+
+        const plotX = gx + 42;
+        const plotY = gy + 32;
+        const plotW = gw - 58;
+        const plotH = gh - 50;
+
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(plotX, plotY);
+        ctx.lineTo(plotX, plotY + plotH);
+        ctx.lineTo(plotX + plotW, plotY + plotH);
+        ctx.stroke();
+
+        const maxVScale = Math.max(60, vTermFree * 1.18, v * 1.1);
+        // 1st Terminal Velocity line
+        const vt1Y = plotY + plotH - (vTermFree / maxVScale) * plotH;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(plotX, vt1Y);
+        ctx.lineTo(plotX + plotW, vt1Y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 10px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Freefall v_t = ${vTermFree.toFixed(1)} m/s`, plotX + plotW - 4, Math.max(plotY + 10, vt1Y - 4));
+
+        // 2nd Terminal Velocity line (with parachute)
+        const vt2Y = plotY + plotH - (vTermChute / maxVScale) * plotH;
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.5)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(plotX, vt2Y);
+        ctx.lineTo(plotX + plotW, vt2Y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#86efac';
+        ctx.fillText(`Chute v_t = ${vTermChute.toFixed(1)} m/s`, plotX + plotW - 4, vt2Y - 4);
+
+        // Plot v(t) curve
+        if (skydiveState.history.length > 1) {
+          const t0 = skydiveState.history[0].t;
+          const t1 = Math.max(t0 + 8, skydiveState.history[skydiveState.history.length - 1].t);
+
+          if (skydiveState.chuteOpenTime !== null && skydiveState.chuteOpenTime >= t0 && skydiveState.chuteOpenTime <= t1) {
+            const cx = plotX + ((skydiveState.chuteOpenTime - t0) / (t1 - t0)) * plotW;
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx, plotY);
+            ctx.lineTo(cx, plotY + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          skydiveState.history.forEach((pt, idx) => {
+            const px = plotX + ((pt.t - t0) / (t1 - t0)) * plotW;
+            const py = plotY + plotH - (pt.v / maxVScale) * plotH;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Update readouts
+        document.getElementById('read-sky-vel').textContent = `${v.toFixed(1)} m/s`;
+        document.getElementById('read-sky-vterm').textContent = `${vTermActive.toFixed(1)} m/s`;
+        document.getElementById('read-sky-drag').textContent = `${fDrag.toFixed(0)} N`;
+        document.getElementById('read-sky-acc').textContent = `${acc >= 0 ? '+' : ''}${acc.toFixed(2)} m/s²`;
+
+        const statusEl = document.getElementById('skydive-status');
+        if (Math.abs(fNet) < weight * 0.015) {
+          statusEl.className = 'status-banner status-eq';
+          statusEl.textContent = skydiveState.chuteOpen
+            ? `2nd Terminal Velocity: W = Fᵈ (${weight.toFixed(0)} N) → Safe constant speed`
+            : `1st Terminal Velocity: W = Fᵈ (${weight.toFixed(0)} N) → Constant speed`;
+        } else if (fNet > 0) {
+          statusEl.className = 'status-banner status-unbal';
+          statusEl.textContent = `Freefall Accelerating: W (${weight.toFixed(0)} N) > Fᵈ (${fDrag.toFixed(0)} N) → Speed increasing`;
+        } else {
+          statusEl.className = 'status-banner status-unbal';
+          statusEl.textContent = `Parachute Opened — Decelerating: Fᵈ (${fDrag.toFixed(0)} N) > W (${weight.toFixed(0)} N)`;
+        }
+      }
+
+      // =========================================================================
+      // TAB 4: CAR DRAG, TERMINAL VELOCITY & BRAKING
       // =========================================================================
       const motionState = {
         thrust: 800,    // N
@@ -2132,6 +2550,9 @@
         } else if (activeTab === 'incline') {
           stepIncline(dt);
           renderIncline();
+        } else if (activeTab === 'skydive') {
+          stepSkydive(dt);
+          renderSkydive();
         } else if (activeTab === 'motion') {
           stepMotion(dt);
           renderMotion();
