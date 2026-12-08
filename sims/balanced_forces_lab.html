@@ -520,7 +520,8 @@
           </div>
           <div class="btn-row" style="margin-top:10px;">
             <button class="action-btn primary" id="btn-playpause">Pause</button>
-            <button class="action-btn" id="btn-cut-thrust">Cut Thrust (0 N)</button>
+            <button class="action-btn" id="btn-cut-thrust">Coast (0 N)</button>
+            <button class="action-btn" id="btn-brake">Apply Brakes</button>
             <button class="action-btn" id="btn-reset-car">Reset (v = 0)</button>
           </div>
         </div>
@@ -550,9 +551,8 @@
             </div>
           </div>
           <p class="note-text" style="margin-top:9px;">
-            Drag opposes motion and scales with <strong>v²</strong> (plus slight rolling resistance at low speed).
-            Cutting thrust causes the car to decelerate smoothly to <strong>0.0 m/s</strong> without ever reversing,
-            because drag vanishes as v → 0.
+            <strong>What this shows:</strong> Aerodynamic drag scales with <strong>v²</strong>, so with constant engine thrust the car accelerates until <strong>Fᵈ = Fₜ</strong> (terminal velocity).
+            <strong>Coast</strong> cuts thrust so drag fades as v → 0. <strong>Apply Brakes</strong> adds constant kinetic brake friction while v &gt; 0, which drops immediately to <strong>0 N</strong> at v = 0 m/s so the car never reverses.
           </p>
         </div>
       </div>
@@ -1631,6 +1631,8 @@
         mass: 1000,     // kg
         vel: 0.0,       // m/s (>= 0)
         dist: 0.0,      // m
+        braking: false,
+        brakeForce: 2500, // N (constant kinetic friction while v > 0)
         paused: false,
         history: []     // recent { t, v, thrust, drag }
       };
@@ -1639,8 +1641,23 @@
       const sDragK = document.getElementById('slider-dragk');
       const sCarMass = document.getElementById('slider-carmass');
       const btnPlayPause = document.getElementById('btn-playpause');
+      const btnBrake = document.getElementById('btn-brake');
+
+      function setBraking(on) {
+        motionState.braking = on;
+        btnBrake.textContent = on ? 'Brakes: ON (Release)' : 'Apply Brakes';
+        btnBrake.style.background = on ? 'rgba(239, 68, 68, 0.28)' : '';
+        btnBrake.style.borderColor = on ? '#ef4444' : '';
+        btnBrake.style.color = on ? '#fca5a5' : '';
+        if (on) {
+          motionState.thrust = 0;
+          sThrust.value = 0;
+          document.getElementById('val-thrust').textContent = '0 N';
+        }
+      }
 
       sThrust.addEventListener('input', () => {
+        if (+sThrust.value > 0 && motionState.braking) setBraking(false);
         motionState.thrust = +sThrust.value;
         document.getElementById('val-thrust').textContent = `${motionState.thrust} N`;
       });
@@ -1661,9 +1678,14 @@
       });
 
       document.getElementById('btn-cut-thrust').addEventListener('click', () => {
+        setBraking(false);
         motionState.thrust = 0;
         sThrust.value = 0;
         document.getElementById('val-thrust').textContent = '0 N';
+      });
+
+      btnBrake.addEventListener('click', () => {
+        setBraking(!motionState.braking);
       });
 
       document.getElementById('btn-reset-car').addEventListener('click', () => {
@@ -1682,14 +1704,15 @@
 
         for (let i = 0; i < steps; i++) {
           const v = motionState.vel;
-          // Aerodynamic drag F_d = k * v^2 (always opposes forward motion, never pulls backwards at v = 0)
+          // Aerodynamic drag F_d = k * v^2 + kinetic brake friction (only while v > 0; drops to 0 at rest)
           const fDrag = motionState.dragK * v * v;
-          const fNet = motionState.thrust - fDrag;
-          const acc = fNet / motionState.mass;
+          const fBrake = (motionState.braking && v > 0) ? motionState.brakeForce : 0;
+          const fNet = motionState.thrust - fDrag - fBrake;
+          const acc = (v <= 0 && fNet <= 0) ? 0 : fNet / motionState.mass;
 
           let nextV = v + acc * h;
-          // Since drag only opposes velocity and drops to 0 as v -> 0, velocity cannot become negative
-          if (nextV < 0) nextV = 0;
+          // Resistive forces drop to 0 at v = 0, so velocity never becomes negative
+          if (nextV <= 0) nextV = 0;
 
           motionState.vel = nextV;
           motionState.dist += nextV * h;
@@ -1711,7 +1734,9 @@
         const v = motionState.vel;
         const thrust = motionState.thrust;
         const fDrag = motionState.dragK * v * v;
-        const fNet = thrust - fDrag;
+        const fBrake = (motionState.braking && v > 0.01) ? motionState.brakeForce : 0;
+        const fTotalBack = fDrag + fBrake;
+        const fNet = thrust - fTotalBack;
         const acc = (v <= 0.0001 && thrust === 0) ? 0 : fNet / motionState.mass;
         const vTerm = Math.sqrt(thrust / motionState.dragK);
 
@@ -1855,11 +1880,14 @@
           drawPillLabel(`Thrust = ${thrust.toFixed(0)} N`, carX + 86 + tLen * 0.5, cyVec - 22, '#86efac', 'rgba(15,23,42,0.94)', '#22c55e');
         }
 
-        // Backward Aerodynamic Drag
-        if (fDrag > 5) {
-          const dLen = Math.min(W * 0.38, fDrag * fScale);
+        // Backward Aerodynamic Drag & Brake Friction
+        if (fTotalBack > 5) {
+          const dLen = Math.min(W * 0.38, fTotalBack * fScale);
           drawArrow(carX - 80, cyVec, carX - 80 - dLen, cyVec, '#ef4444', 4, 12);
-          drawPillLabel(`Drag (kv²) = ${fDrag.toFixed(0)} N`, carX - 80 - dLen * 0.5, cyVec - 22, '#fca5a5', 'rgba(15,23,42,0.94)', '#ef4444');
+          const backLabel = fBrake > 0
+            ? `Brakes (${fBrake.toFixed(0)} N) + Drag (${fDrag.toFixed(0)} N)`
+            : `Drag (kv²) = ${fDrag.toFixed(0)} N`;
+          drawPillLabel(backLabel, carX - 80 - dLen * 0.5, cyVec - 22, '#fca5a5', 'rgba(15,23,42,0.94)', '#ef4444');
         }
 
         // Velocity indicator above car
@@ -1948,7 +1976,12 @@
         const statusEl = document.getElementById('motion-status');
         if (v < 0.05 && thrust === 0) {
           statusEl.className = 'status-banner status-eq';
-          statusEl.textContent = 'At Rest (Equilibrium): v = 0.0 m/s, Thrust = 0 N, Drag = 0 N';
+          statusEl.textContent = motionState.braking
+            ? 'Stopped (Static Equilibrium): v = 0.0 m/s → Brake & Drag forces dropped to 0 N'
+            : 'At Rest (Equilibrium): v = 0.0 m/s, Thrust = 0 N, Drag = 0 N';
+        } else if (fBrake > 0) {
+          statusEl.className = 'status-banner status-unbal';
+          statusEl.textContent = `Braking: Constant brake friction (${fBrake.toFixed(0)} N) + Drag (${fDrag.toFixed(0)} N) slowing to 0 m/s`;
         } else if (Math.abs(fNet) < Math.max(4, thrust * 0.015)) {
           statusEl.className = 'status-banner status-eq';
           statusEl.textContent = `Terminal Velocity Reached: Thrust (${thrust.toFixed(0)} N) = Drag (${fDrag.toFixed(0)} N) → Constant v`;
