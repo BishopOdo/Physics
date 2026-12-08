@@ -1768,7 +1768,9 @@
         ctx.save();
         ctx.translate(carX, carY);
 
-        // Car body
+        // Car body & windows (mirrored horizontally so car faces right)
+        ctx.save();
+        ctx.scale(-1, 1);
         ctx.fillStyle = '#0284c7';
         ctx.strokeStyle = '#7dd3fc';
         ctx.lineWidth = 2;
@@ -1794,9 +1796,10 @@
         ctx.lineTo(50, -38);
         ctx.closePath();
         ctx.fill();
+        ctx.restore();
 
-        // Wheels
-        [-46, 48].forEach(wx => {
+        // Wheels (aligned with mirrored body, spinning clockwise)
+        [-48, 46].forEach(wx => {
           ctx.save();
           ctx.translate(wx, -wheelR + 2);
           ctx.beginPath();
