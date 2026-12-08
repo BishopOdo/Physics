@@ -570,14 +570,87 @@
       let activeTab = 'pulley';
       let W = 800, H = 600, dpr = 1;
 
-      // Deferred label queue so all numerical callouts draw on top of everything
+      // Deferred label queue with automatic overlap avoidance
       let deferredLabels = [];
-      function queueLabel(drawFn) {
-        deferredLabels.push(drawFn);
-      }
       function flushLabels() {
+        const margin = 6;
+        const pad = 6; // minimum gap between pills
+
+        // Iterative AABB collision resolution
+        for (let iter = 0; iter < 16; iter++) {
+          let moved = false;
+          for (let i = 0; i < deferredLabels.length; i++) {
+            const a = deferredLabels[i];
+            for (let j = i + 1; j < deferredLabels.length; j++) {
+              const b = deferredLabels[j];
+              const aCx = a.rx + a.w / 2;
+              const aCy = a.ry + a.h / 2;
+              const bCx = b.rx + b.w / 2;
+              const bCy = b.ry + b.h / 2;
+
+              const dx = bCx - aCx;
+              const dy = bCy - aCy;
+              const minW = (a.w + b.w) / 2 + pad;
+              const minH = (a.h + b.h) / 2 + pad;
+
+              const ox = minW - Math.abs(dx);
+              const oy = minH - Math.abs(dy);
+
+              if (ox > 0 && oy > 0) {
+                moved = true;
+                if (oy <= ox * 1.25) {
+                  const pushY = (oy / 2 + 0.5) * (dy >= 0 ? 1 : -1);
+                  a.ry -= pushY;
+                  b.ry += pushY;
+                } else {
+                  const pushX = (ox / 2 + 0.5) * (dx >= 0 ? 1 : -1);
+                  a.rx -= pushX;
+                  b.rx += pushX;
+                }
+                a.rx = Math.max(margin, Math.min(W - a.w - margin, a.rx));
+                a.ry = Math.max(margin, Math.min(H - a.h - margin, a.ry));
+                b.rx = Math.max(margin, Math.min(W - b.w - margin, b.rx));
+                b.ry = Math.max(margin, Math.min(H - b.h - margin, b.ry));
+              }
+            }
+          }
+          if (!moved) break;
+        }
+
+        // Draw subtle leader lines for labels that shifted noticeably, then draw pills
         for (let i = 0; i < deferredLabels.length; i++) {
-          deferredLabels[i]();
+          const l = deferredLabels[i];
+          const shift = Math.hypot(l.rx - l.origRx, l.ry - l.origRy);
+          if (shift > 14) {
+            const cx = Math.max(l.rx, Math.min(l.rx + l.w, l.anchorX));
+            const cy = Math.max(l.ry, Math.min(l.ry + l.h, l.anchorY));
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(l.anchorX, l.anchorY);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillStyle = l.bg;
+          ctx.beginPath();
+          ctx.roundRect(l.rx, l.ry, l.w, l.h, 6);
+          ctx.fill();
+
+          ctx.strokeStyle = l.border || l.color;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = l.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(l.text, l.rx + l.w / 2, l.ry + l.h / 2 + 0.5);
+          ctx.restore();
         }
         deferredLabels.length = 0;
       }
@@ -611,7 +684,7 @@
       // =========================================================================
       const hints = {
         pulley: 'Hover over any hanging mass to click + / − buttons, or adjust sliders on the right.',
-        incline: 'Drag the blue top handle to adjust ramp angle, drag the block along the slope, or hover the block for + / − mass buttons.',
+        incline: 'Drag the blue top handle to adjust ramp angle, drag the block along the slope, or use the sliders on the right.',
         motion: 'Adjust Thrust or Drag Coefficient k to watch velocity approach terminal velocity (Fₜ = Fᵈ), or cut thrust to coast to rest.'
       };
 
@@ -661,36 +734,34 @@
       }
 
       function drawPillLabel(text, x, y, color = '#f1f5f9', bg = 'rgba(15, 23, 42, 0.92)', border = null, align = 'center') {
-        queueLabel(() => {
-          ctx.save();
-          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          const padX = 8;
-          const h = 22;
-          const tw = ctx.measureText(text).width;
-          const w = tw + padX * 2;
+        ctx.save();
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const padX = 8;
+        const h = 22;
+        const tw = ctx.measureText(text).width;
+        ctx.restore();
 
-          let rx = x - w / 2;
-          if (align === 'left') rx = x;
-          if (align === 'right') rx = x - w;
+        const w = tw + padX * 2;
+        let rx = x - w / 2;
+        if (align === 'left') rx = x;
+        if (align === 'right') rx = x - w;
 
-          // Clamp cleanly inside canvas viewport
-          rx = Math.max(6, Math.min(W - w - 6, rx));
-          const ry = Math.max(6, Math.min(H - h - 6, y - h / 2));
+        rx = Math.max(6, Math.min(W - w - 6, rx));
+        const ry = Math.max(6, Math.min(H - h - 6, y - h / 2));
 
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.roundRect(rx, ry, w, h, 6);
-          ctx.fill();
-
-          ctx.strokeStyle = border || color;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          ctx.fillStyle = color;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(text, rx + w / 2, ry + h / 2 + 0.5);
-          ctx.restore();
+        deferredLabels.push({
+          text,
+          anchorX: x,
+          anchorY: y,
+          origRx: rx,
+          origRy: ry,
+          rx,
+          ry,
+          w,
+          h,
+          color,
+          bg,
+          border
         });
       }
 
