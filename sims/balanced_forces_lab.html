@@ -427,7 +427,7 @@
               <span>Ramp Angle (θ)</span>
               <span class="control-val" id="val-angle">25.0°</span>
             </div>
-            <input type="range" id="slider-angle" min="5" max="60" step="0.5" value="25">
+            <input type="range" id="slider-angle" min="5" max="45" step="0.5" value="25">
           </div>
           <div class="control-row">
             <div class="control-label">
@@ -1234,13 +1234,15 @@
       }
 
       // =========================================================================
-      // TAB 2: INCLINED PLANE (DRAGGABLE RAMP HANDLE, DRAGGABLE BLOCK, 3D MASS SCALING)
+      // TAB 2: INCLINED PLANE (2D BLOCK, MAX 45°, ACCELERATION & AUTO-RESET)
       // =========================================================================
       const inclineState = {
         angleDeg: 25.0,
         mass: 2.0,      // kg (0.5 to 10.0)
         mu: 0.55,
-        blockS: 0.52    // fractional position along ramp from bottom-left (0.15..0.85)
+        blockS: 0.52,   // fractional position along ramp from bottom-left (0.12..0.86)
+        vel: 0.0,       // down-slope speed (m/s)
+        resetTimer: 0.0 // pause at bottom before resetting to mid-slope
       };
 
       const sAngle = document.getElementById('slider-angle');
@@ -1248,7 +1250,7 @@
       const sMu = document.getElementById('slider-mu');
 
       function setInclineAngle(deg) {
-        inclineState.angleDeg = Math.max(5, Math.min(60, Math.round(deg * 2) / 2));
+        inclineState.angleDeg = Math.max(5, Math.min(45, Math.round(deg * 2) / 2));
         sAngle.value = inclineState.angleDeg;
         document.getElementById('val-angle').textContent = `${inclineState.angleDeg.toFixed(1)}°`;
       }
@@ -1377,27 +1379,11 @@
           onDragStart: () => { pointer.dragTarget = 'rampAngle'; }
         });
 
-        // Draw 3D-hinted Block on Ramp
+        // Draw 2D Block on Ramp
         ctx.save();
         ctx.translate(blockCx, blockCy);
         ctx.rotate(-theta);
 
-        // Subtle 3D depth extrusion to reinforce volume ∝ L³ scaling
-        const depth = cubeSide * 0.22;
-        ctx.fillStyle = '#1e3a5f';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-cubeSide / 2, -cubeH / 2);
-        ctx.lineTo(-cubeSide / 2 + depth, -cubeH / 2 - depth);
-        ctx.lineTo(cubeSide / 2 + depth, -cubeH / 2 - depth);
-        ctx.lineTo(cubeSide / 2 + depth, cubeH / 2 - depth);
-        ctx.lineTo(cubeSide / 2, cubeH / 2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Front face of block
         const blockHover = pointer.dragTarget === 'blockPos' ||
           (Math.hypot(pointer.x - blockCx, pointer.y - blockCy) <= Math.max(cubeSide, cubeH) * 0.72);
         ctx.fillStyle = blockHover ? '#0369a1' : '#0284c7';
@@ -1408,7 +1394,7 @@
         ctx.fill();
         ctx.stroke();
 
-        // Mass text etched on block
+        // Mass text on block
         ctx.fillStyle = '#f8fafc';
         ctx.font = `700 ${Math.max(11, Math.min(15, cubeSide * 0.22))}px sans-serif`;
         ctx.textAlign = 'center';
@@ -1425,22 +1411,12 @@
           cursor: 'move',
           onDragStart: () => {
             pointer.dragTarget = 'blockPos';
+            inclineState.vel = 0;
+            inclineState.resetTimer = 0;
             const proj = ((pointer.x - originX) * tx + (pointer.y - baseY) * ty) / geom.rampLen;
             pointer.dragOffset = inclineState.blockS - proj;
           }
         });
-
-        // Hover + / - mass buttons above block
-        if (blockHover && pointer.dragTarget !== 'rampAngle') {
-          drawPlusMinusButtons(
-            blockCx + nx * (cubeH * 0.75 + 18),
-            blockCy + ny * (cubeH * 0.75 + 18),
-            () => setInclineMass(inclineState.mass - 0.5),
-            () => setInclineMass(inclineState.mass + 0.5),
-            inclineState.mass > 0.5,
-            inclineState.mass < 10.0
-          );
-        }
 
         // Physics calculations
         const weight = inclineState.mass * G;
@@ -1451,68 +1427,71 @@
         const slipping = wPar > maxFric + 1e-4;
         const fric = slipping ? maxFric : wPar;
         const netSlope = Math.max(0, wPar - fric);
+        const atBottomPause = inclineState.resetTimer > 0;
 
-        // Dynamic vector scale so arrows stay comfortably inside viewport even at 10 kg
-        const maxForce = Math.max(weight, 25);
-        const pxPerN = Math.min(145 / maxForce, 5.2);
+        if (!atBottomPause) {
+          // Dynamic vector scale so arrows stay comfortably inside viewport even at 10 kg
+          const maxForce = Math.max(weight, 25);
+          const pxPerN = Math.min(145 / maxForce, 5.2);
 
-        // Weight vector (straight down from CoM)
-        const wyEnd = blockCy + weight * pxPerN;
-        drawArrow(blockCx, blockCy, blockCx, wyEnd, '#f59e0b', 3.4, 11);
-        drawPillLabel(`W = mg = ${weight.toFixed(1)} N`, blockCx + 68, wyEnd - 6, '#fcd34d', 'rgba(15,23,42,0.92)', '#f59e0b');
+          // Weight vector (straight down from CoM)
+          const wyEnd = blockCy + weight * pxPerN;
+          drawArrow(blockCx, blockCy, blockCx, wyEnd, '#f59e0b', 3.4, 11);
+          drawPillLabel(`W = mg = ${weight.toFixed(1)} N`, blockCx + 68, wyEnd - 6, '#fcd34d', 'rgba(15,23,42,0.92)', '#f59e0b');
 
-        // Resolved components of Weight
-        if (showResolve) {
-          // Perpendicular component (into slope): -nx, -ny
-          const perpX = blockCx - nx * wPerp * pxPerN;
-          const perpY = blockCy - ny * wPerp * pxPerN;
-          // Parallel component (down slope): -tx, -ty
-          const parX = blockCx - tx * wPar * pxPerN;
-          const parY = blockCy - ty * wPar * pxPerN;
+          // Resolved components of Weight
+          if (showResolve) {
+            // Perpendicular component (into slope): -nx, -ny
+            const perpX = blockCx - nx * wPerp * pxPerN;
+            const perpY = blockCy - ny * wPerp * pxPerN;
+            // Parallel component (down slope): -tx, -ty
+            const parX = blockCx - tx * wPar * pxPerN;
+            const parY = blockCy - ty * wPar * pxPerN;
 
-          drawArrow(blockCx, blockCy, perpX, perpY, '#a855f7', 2.6, 9, true);
-          drawArrow(blockCx, blockCy, parX, parY, '#ec4899', 2.6, 9, true);
+            drawArrow(blockCx, blockCy, perpX, perpY, '#a855f7', 2.6, 9, true);
+            drawArrow(blockCx, blockCy, parX, parY, '#ec4899', 2.6, 9, true);
 
-          // Dashed rectangle completion lines
-          ctx.save();
-          ctx.strokeStyle = 'rgba(168, 85, 247, 0.4)';
-          ctx.setLineDash([4, 4]);
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(perpX, perpY);
-          ctx.lineTo(blockCx, wyEnd);
-          ctx.lineTo(parX, parY);
-          ctx.stroke();
-          ctx.restore();
+            // Dashed rectangle completion lines
+            ctx.save();
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.4)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(perpX, perpY);
+            ctx.lineTo(blockCx, wyEnd);
+            ctx.lineTo(parX, parY);
+            ctx.stroke();
+            ctx.restore();
 
-          drawPillLabel(`mg cos θ = ${wPerp.toFixed(1)} N`, perpX - nx * 16 + 42, perpY + 12, '#d8b4fe', 'rgba(15,23,42,0.9)', '#a855f7');
-          drawPillLabel(`mg sin θ = ${wPar.toFixed(1)} N`, parX - tx * 22 - 42, parY + 10, '#f9a8d4', 'rgba(15,23,42,0.9)', '#ec4899');
-        }
-
-        // Normal Reaction R & Friction F
-        if (showRF) {
-          // Normal reaction from contact surface upward along normal
-          const surfX = blockCx - nx * (cubeH / 2);
-          const surfY = blockCy - ny * (cubeH / 2);
-          const rEndX = surfX + nx * normR * pxPerN;
-          const rEndY = surfY + ny * normR * pxPerN;
-          drawArrow(surfX, surfY, rEndX, rEndY, '#22c55e', 3.4, 11);
-          drawPillLabel(`R = ${normR.toFixed(1)} N`, rEndX + nx * 18, rEndY + ny * 14, '#86efac', 'rgba(15,23,42,0.92)', '#22c55e');
-
-          // Friction up-slope along contact surface
-          if (fric > 0.05) {
-            const fEndX = surfX + tx * fric * pxPerN;
-            const fEndY = surfY + ty * fric * pxPerN;
-            drawArrow(surfX, surfY, fEndX, fEndY, '#38bdf8', 3.4, 11);
-            drawPillLabel(`F = ${fric.toFixed(1)} N`, fEndX + tx * 22 + 24, fEndY - 12, '#7dd3fc', 'rgba(15,23,42,0.92)', '#38bdf8');
+            drawPillLabel(`mg cos θ = ${wPerp.toFixed(1)} N`, perpX - nx * 16 + 42, perpY + 12, '#d8b4fe', 'rgba(15,23,42,0.9)', '#a855f7');
+            drawPillLabel(`mg sin θ = ${wPar.toFixed(1)} N`, parX - tx * 22 - 42, parY + 10, '#f9a8d4', 'rgba(15,23,42,0.9)', '#ec4899');
           }
-        }
 
-        if (showNetSlope && netSlope > 0.05) {
-          const netEndX = blockCx - tx * netSlope * pxPerN;
-          const netEndY = blockCy - ty * netSlope * pxPerN;
-          drawArrow(blockCx, blockCy, netEndX, netEndY, '#ef4444', 3.8, 12);
-          drawPillLabel(`Resultant = ${netSlope.toFixed(1)} N`, netEndX - tx * 35, netEndY - 22, '#fca5a5', 'rgba(127,29,29,0.92)', '#ef4444');
+          // Normal Reaction R & Friction F
+          if (showRF) {
+            // Normal reaction from contact surface upward along normal
+            const surfX = blockCx - nx * (cubeH / 2);
+            const surfY = blockCy - ny * (cubeH / 2);
+            const rEndX = surfX + nx * normR * pxPerN;
+            const rEndY = surfY + ny * normR * pxPerN;
+            drawArrow(surfX, surfY, rEndX, rEndY, '#22c55e', 3.4, 11);
+            drawPillLabel(`R = ${normR.toFixed(1)} N`, rEndX + nx * 18, rEndY + ny * 14, '#86efac', 'rgba(15,23,42,0.92)', '#22c55e');
+
+            // Friction up-slope along contact surface
+            if (fric > 0.05) {
+              const fEndX = surfX + tx * fric * pxPerN;
+              const fEndY = surfY + ty * fric * pxPerN;
+              drawArrow(surfX, surfY, fEndX, fEndY, '#38bdf8', 3.4, 11);
+              drawPillLabel(`F = ${fric.toFixed(1)} N`, fEndX + tx * 22 + 24, fEndY - 12, '#7dd3fc', 'rgba(15,23,42,0.92)', '#38bdf8');
+            }
+          }
+
+          if (showNetSlope && netSlope > 0.05) {
+            const netEndX = blockCx - tx * netSlope * pxPerN;
+            const netEndY = blockCy - ty * netSlope * pxPerN;
+            drawArrow(blockCx, blockCy, netEndX, netEndY, '#ef4444', 3.8, 12);
+            drawPillLabel(`Resultant = ${netSlope.toFixed(1)} N`, netEndX - tx * 35, netEndY - 22, '#fca5a5', 'rgba(127,29,29,0.92)', '#ef4444');
+          }
         }
 
         // Update readouts
@@ -1522,13 +1501,53 @@
         document.getElementById('read-fric').textContent = `${fric.toFixed(2)} N`;
 
         const statusEl = document.getElementById('incline-status');
-        if (slipping) {
+        if (atBottomPause) {
+          statusEl.className = 'status-banner status-unbal';
+          statusEl.textContent = 'Reached bottom of ramp — resetting block to mid-slope…';
+        } else if (slipping) {
           const accel = netSlope / inclineState.mass;
           statusEl.className = 'status-banner status-unbal';
           statusEl.textContent = `Unbalanced: mg sin θ > Fₘₐₓ → Accelerating at ${accel.toFixed(2)} m s⁻²`;
         } else {
           statusEl.className = 'status-banner status-eq';
           statusEl.textContent = `In Equilibrium: F = mg sin θ = ${fric.toFixed(2)} N (Fₘₐₓ = ${maxFric.toFixed(2)} N)`;
+        }
+      }
+
+      function stepIncline(dt) {
+        if (pointer.dragTarget === 'blockPos') {
+          inclineState.vel = 0;
+          inclineState.resetTimer = 0;
+          return;
+        }
+        if (inclineState.resetTimer > 0) {
+          inclineState.resetTimer -= dt;
+          if (inclineState.resetTimer <= 0) {
+            inclineState.resetTimer = 0;
+            inclineState.blockS = 0.52;
+            inclineState.vel = 0;
+          }
+          return;
+        }
+
+        const geom = getInclineGeometry();
+        const theta = geom.theta;
+        const wPar = inclineState.mass * G * Math.sin(theta);
+        const maxFric = inclineState.mu * inclineState.mass * G * Math.cos(theta);
+        const minS = Math.min(0.25, (geom.cubeSide / 2) / geom.rampLen + 0.02);
+
+        if (wPar > maxFric + 1e-4) {
+          const accel = (wPar - maxFric) / inclineState.mass; // m s^-2
+          inclineState.vel += accel * dt;
+          // 1 ramp length ≈ 3.5 m for clean classroom viewing speed
+          inclineState.blockS -= (inclineState.vel * dt) / 3.5;
+          if (inclineState.blockS <= minS) {
+            inclineState.blockS = minS;
+            inclineState.vel = 0;
+            inclineState.resetTimer = 1.8;
+          }
+        } else {
+          inclineState.vel = 0;
         }
       }
 
@@ -2004,6 +2023,7 @@
           stepPulley(dt);
           renderPulley();
         } else if (activeTab === 'incline') {
+          stepIncline(dt);
           renderIncline();
         } else if (activeTab === 'motion') {
           stepMotion(dt);
