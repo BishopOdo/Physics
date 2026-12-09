@@ -47,5 +47,12 @@
     "title": "Longitudinal Stationary Waves (Kundt's Tube)",
     "description": "Examine longitudinal particle displacement and pressure nodes inside a resonant air column.",
     "file": "sims/longitudinal_stationary_waves.html"
+  },
+  {
+    "id": "moments-and-equilibrium-lab",
+    "topic": "Physics",
+    "title": "A-Level Physics: Moments, Couples & Equilibrium",
+    "description": "Interactive A-Level Physics simulation.",
+    "file": "sims/moments_and_equilibrium_lab.html"
   }
 ]
