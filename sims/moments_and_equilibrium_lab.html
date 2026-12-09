@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Level Physics: Moments, Couples & Equilibrium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              950: '#090d16',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #22d3ee;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+    }
+    input[type="range"].accent-emerald::-webkit-slider-thumb { background-color: #34d399; }
+    input[type="range"].accent-amber::-webkit-slider-thumb { background-color: #fbbf24; }
+    input[type="range"].accent-rose::-webkit-slider-thumb { background-color: #fb7185; }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-lab-950 text-slate-100">
+
+  <!-- TOP HEADER BAR -->
+  <header class="h-[44px] shrink-0 bg-lab-900 border-b border-slate-800 px-3 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-7l7-7 7 7" />
+        </svg>
+      </div>
+      <span class="font-bold text-sm sm:text-base tracking-tight text-white whitespace-nowrap">A-Level Physics: Moments &amp; Equilibrium</span>
+    </div>
+
+    <!-- 4 Navigation Tabs -->
+    <nav class="flex items-center gap-1 bg-lab-950 p-1 rounded-lg border border-slate-800" role="tablist">
+      <button onclick="switchTab(0)" id="tab-btn-0" class="px-2.5 py-1 rounded text-xs font-semibold transition bg-cyan-400 text-slate-950 whitespace-nowrap">
+        1. Moments &amp; Couples
+      </button>
+      <button onclick="switchTab(1)" id="tab-btn-1" class="px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+        2. Principle of Moments
+      </button>
+      <button onclick="switchTab(2)" id="tab-btn-2" class="px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+        3. Centre of Mass
+      </button>
+      <button onclick="switchTab(3)" id="tab-btn-3" class="px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap">
+        4. Supports &amp; Arbitrary Pivot
+      </button>
+    </nav>
+
+    <!-- Quiz Mode Toggle -->
+    <button id="quizToggleBtn" onclick="toggleQuizMode()" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 whitespace-nowrap">
+      <span id="quizIcon">👁️</span>
+      <span id="quizLabel">Quiz Mode: OFF</span>
+    </button>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 min-h-0 w-full overflow-hidden p-2">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: MOMENT OF A FORCE & COUPLES                                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-0" class="tab-panel h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Interactive Canvas (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-0">
+          <canvas id="canvas-0" class="w-full h-full"></canvas>
+          <div id="t1-hint" class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+            Drag the <span class="text-rose-400 font-bold">Force arrowhead</span> to change angle &theta;, or drag the <span class="text-cyan-400 font-bold">application point</span> along the lever.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Controls & Formulas (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Single Force vs Couple Mode Toggle -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2 shrink-0">
+          <div class="grid grid-cols-2 gap-1 bg-lab-950 p-1 rounded-lg border border-slate-800">
+            <button onclick="setTab1Mode('single')" id="t1-mode-single" class="py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition">
+              Moment of a Force
+            </button>
+            <button onclick="setTab1Mode('couple')" id="t1-mode-couple" class="py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition">
+              Torque of a Couple
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Force Sliders -->
+        <div id="t1-single-controls" class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-rose-400">Applied Force (F)</span>
+              <span class="font-mono text-white" id="t1-f-val">50 N</span>
+            </div>
+            <input type="range" id="t1-f" min="10" max="120" step="5" value="50" oninput="onTab1Input()" class="w-full accent-rose">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-cyan-400">Distance along Lever (r)</span>
+              <span class="font-mono text-white" id="t1-r-val">0.80 m</span>
+            </div>
+            <input type="range" id="t1-r" min="0.10" max="1.20" step="0.05" value="0.80" oninput="onTab1Input()" class="w-full">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-amber-400">Angle to Lever (&theta;)</span>
+              <span class="font-mono text-white" id="t1-ang-val">90°</span>
+            </div>
+            <input type="range" id="t1-ang" min="0" max="180" step="5" value="90" oninput="onTab1Input()" class="w-full accent-amber">
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <button onclick="setTab1Preset(50, 0.80, 90)" class="py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">90° (Max)</button>
+            <button onclick="setTab1Preset(50, 0.80, 30)" class="py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">30° Angled</button>
+            <button onclick="setTab1Preset(50, 0.80, 0)" class="py-1 rounded text-[11px] font-mono bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">0° (Zero M)</button>
+          </div>
+        </div>
+
+        <!-- Couple Sliders -->
+        <div id="t1-couple-controls" class="hidden bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-rose-400">Force Magnitude (each F)</span>
+              <span class="font-mono text-white" id="t1-cf-val">40 N</span>
+            </div>
+            <input type="range" id="t1-cf" min="10" max="100" step="5" value="40" oninput="onTab1Input()" class="w-full accent-rose">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-emerald-400">Perpendicular Separation (d)</span>
+              <span class="font-mono text-white" id="t1-cd-val">0.60 m</span>
+            </div>
+            <input type="range" id="t1-cd" min="0.20" max="1.00" step="0.05" value="0.60" oninput="onTab1Input()" class="w-full accent-emerald">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-cyan-400">Pivot Offset from Centre (x)</span>
+              <span class="font-mono text-white" id="t1-cpiv-val">0.00 m</span>
+            </div>
+            <input type="range" id="t1-cpiv" min="-0.40" max="0.40" step="0.05" value="0.00" oninput="onTab1Input()" class="w-full">
+          </div>
+        </div>
+
+        <!-- Live Calculation & Definition Card -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div id="t1-math-card" class="space-y-2"></div>
+          <div id="t1-def-note" class="text-[11px] text-slate-300 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PRINCIPLE OF MOMENTS & METRE RULER PRACTICAL                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-1" class="tab-panel hidden h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Balanced Metre Rule Canvas (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-1">
+          <canvas id="canvas-1" class="w-full h-full"></canvas>
+          <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+            Drag any <span class="text-cyan-400 font-bold">slotted mass</span> or the <span class="text-amber-400 font-bold">pivot triangle</span> along the 100 cm metre rule (<span class="font-mono text-white">g = 9.81 N kg⁻¹</span>).
+          </div>
+
+          <!-- Equilibrium Status Pill -->
+          <div id="t2-status-pill" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs font-bold border shadow-lg">
+            ⚖ IN EQUILIBRIUM (&Sigma;M<sub>cw</sub> = &Sigma;M<sub>acw</sub>)
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Practical Presets, Masses & Moment Sums (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Lesson & Practical Presets -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Lesson &amp; Practical Scenarios</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setTab2Preset('simple')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">Simple See-Saw</button>
+            <button onclick="setTab2Preset('multi')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">3-Mass System</button>
+            <button onclick="setTab2Preset('weighRuler')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition" title="Slide #7–8 Practical: Weigh a metre ruler using an off-centre pivot">Weigh Ruler Lab</button>
+          </div>
+        </div>
+
+        <!-- Pivot & Ruler Weight Controls -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-amber-400">Pivot Position on Rule</span>
+              <span class="font-mono text-white" id="t2-piv-val">50.0 cm</span>
+            </div>
+            <input type="range" id="t2-piv" min="15" max="85" step="1" value="50" oninput="onTab2Slider()" class="w-full accent-amber">
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5">
+            <label class="flex items-center gap-2 text-xs font-semibold text-rose-300 cursor-pointer">
+              <input type="checkbox" id="t2-include-ruler" onchange="onTab2Slider()" class="accent-rose-500 w-3.5 h-3.5">
+              <span>Include Ruler Weight (at 50.0 cm)</span>
+            </label>
+            <span class="font-mono text-xs text-white" id="t2-ruler-mass-val">120 g</span>
+          </div>
+          <input type="range" id="t2-ruler-mass" min="60" max="200" step="10" value="120" oninput="onTab2Slider()" class="w-full accent-rose">
+
+          <!-- Mass List Editor -->
+          <div class="pt-1 border-t border-slate-800 space-y-1.5" id="t2-mass-list"></div>
+        </div>
+
+        <!-- Clockwise vs Anticlockwise Moment Sums -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-lab-950 p-2 rounded-lg border border-cyan-500/30">
+              <div class="text-[10px] font-bold uppercase text-cyan-400">Anticlockwise (&Sigma;M<sub>acw</sub>)</div>
+              <div id="t2-acw-sum" class="text-base font-mono font-bold text-white mt-0.5">0.491 N m</div>
+            </div>
+            <div class="bg-lab-950 p-2 rounded-lg border border-emerald-500/30">
+              <div class="text-[10px] font-bold uppercase text-emerald-400">Clockwise (&Sigma;M<sub>cw</sub>)</div>
+              <div id="t2-cw-sum" class="text-base font-mono font-bold text-white mt-0.5">0.491 N m</div>
+            </div>
+          </div>
+
+          <div id="t2-breakdown" class="bg-lab-950 p-2 rounded-lg border border-slate-800 font-mono text-[11px] text-slate-300 leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CENTRE OF MASS & PLUMB-LINE EXPERIMENT                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-2" class="tab-panel hidden h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Suspended Lamina & Plumb Line Canvas (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-2">
+          <canvas id="canvas-2" class="w-full h-full"></canvas>
+          <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+            Suspend the irregular lamina from two different holes and mark the vertical <span class="text-amber-400 font-bold">plumb line</span> each time to locate its <span class="text-rose-400 font-bold">Centre of Mass</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Step-by-Step Plumb-Line Practical Controls (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Shape Selector -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Choose Card Lamina Shape</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setTab3Shape('irregular')" id="t3-shp-irregular" class="py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-400 text-slate-950 transition">Irregular Polygon</button>
+            <button onclick="setTab3Shape('lshape')" id="t3-shp-lshape" class="py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">L-Bracket</button>
+            <button onclick="setTab3Shape('crescent')" id="t3-shp-crescent" class="py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Crescent (CoM Outside)</button>
+          </div>
+        </div>
+
+        <!-- Experimental Procedure Steps -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Plumb-Line Procedure</div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="selectTab3Pin(0)" id="t3-pin-0" class="py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition">Hang Pin A</button>
+            <button onclick="selectTab3Pin(1)" id="t3-pin-1" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Hang Pin B</button>
+            <button onclick="selectTab3Pin(2)" id="t3-pin-2" class="py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Hang Pin C</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="markPlumbLine()" class="py-2 rounded-lg text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition shadow">
+              ✎ Draw Plumb Line
+            </button>
+            <button onclick="toggleRevealCoM()" id="t3-reveal-btn" class="py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 transition">
+              🎯 Reveal True CoM
+            </button>
+          </div>
+
+          <button onclick="resetTab3Experiment()" class="w-full py-1 rounded-lg text-[11px] font-semibold bg-slate-950 hover:bg-slate-800 text-slate-400 border border-slate-800 transition">
+            ↺ Erase Drawn Lines &amp; Reset
+          </button>
+        </div>
+
+        <!-- Physics Explanation Card -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Why Does It Settle Vertically?</div>
+            <p>1. When suspended freely, the lamina's weight (<strong class="text-rose-400">W</strong>) creates a turning moment about the pin until the <strong class="text-white">Centre of Mass hangs directly below the pivot</strong> (perpendicular distance = 0).</p>
+            <p>2. Tracing the vertical plumb line from two different holes gives two lines whose <strong class="text-cyan-300">intersection is the Centre of Mass</strong>.</p>
+          </div>
+
+          <div class="text-[11px] text-slate-400 bg-lab-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+            <strong class="text-emerald-300">Try Crescent Mode:</strong> Notice how the Centre of Mass can lie in empty space <em>outside</em> the solid object!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: TWO-SUPPORT BEAMS & ARBITRARY CHOICE OF PIVOT                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-3" class="tab-panel hidden h-full w-full flex gap-2.5 overflow-hidden">
+      <!-- LEFT PANE: Bridge / Beam with Two Supports & Selectable Pivot (64%) -->
+      <div class="w-[64%] h-full bg-lab-900 rounded-xl border border-slate-800 relative overflow-hidden flex flex-col">
+        <div class="flex-1 min-h-0 relative" id="canvas-wrap-3">
+          <canvas id="canvas-3" class="w-full h-full"></canvas>
+          <div class="absolute top-2.5 left-2.5 bg-lab-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+            Drag the <span class="text-amber-400 font-bold">Mathematical Pivot (P)</span> or <span class="text-rose-400 font-bold">Vehicle Load</span> along the 10.0 m bridge deck.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Load Controls, Arbitrary Pivot Buttons & Proof (36%) -->
+      <div class="w-[36%] h-full flex flex-col gap-2 overflow-hidden">
+        <!-- Arbitrary Pivot Quick-Select -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">Choose Mathematical Pivot Point (P)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setTab4Pivot(1.0)" id="t4-piv-a" class="py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition">Pivot at R<sub>A</sub> (1.0m)</button>
+            <button onclick="setTab4Pivot(9.0)" id="t4-piv-b" class="py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Pivot at R<sub>B</sub> (9.0m)</button>
+            <button onclick="setTab4Pivot(5.0)" id="t4-piv-mid" class="py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Mid-Span (5.0m)</button>
+          </div>
+          <div class="mt-2">
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-amber-400">Pivot Position x<sub>P</sub></span>
+              <span class="font-mono text-white" id="t4-xp-val">1.0 m (At Support A)</span>
+            </div>
+            <input type="range" id="t4-xp" min="0" max="10" step="0.5" value="1.0" oninput="onTab4Slider()" class="w-full accent-amber">
+          </div>
+        </div>
+
+        <!-- Load & Beam Sliders -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 shrink-0 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-rose-400">Vehicle Load Weight (W<sub>L</sub>)</span>
+              <span class="font-mono text-white" id="t4-wl-val">12.0 kN</span>
+            </div>
+            <input type="range" id="t4-wl" min="4" max="24" step="2" value="12" oninput="onTab4Slider()" class="w-full accent-rose">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-rose-300">Vehicle Position along Deck</span>
+              <span class="font-mono text-white" id="t4-xl-val">3.0 m</span>
+            </div>
+            <input type="range" id="t4-xl" min="1.0" max="9.0" step="0.5" value="3.0" oninput="onTab4Slider()" class="w-full accent-rose">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-0.5">
+              <span class="text-slate-300">Uniform Deck Weight (W<sub>B</sub> at 5.0 m)</span>
+              <span class="font-mono text-white" id="t4-wb-val">8.0 kN</span>
+            </div>
+            <input type="range" id="t4-wb" min="4" max="20" step="2" value="8" oninput="onTab4Slider()" class="w-full">
+          </div>
+        </div>
+
+        <!-- Support Reactions & Live Moment Equation -->
+        <div class="bg-lab-900 rounded-xl border border-slate-800 p-2.5 flex-1 min-h-0 flex flex-col justify-between">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-lab-950 p-2 rounded-lg border border-cyan-500/30">
+              <div class="text-[10px] font-bold uppercase text-cyan-400">Support A Reaction (R<sub>A</sub>)</div>
+              <div id="t4-ra-val" class="text-base font-mono font-bold text-white mt-0.5">13.00 kN</div>
+            </div>
+            <div class="bg-lab-950 p-2 rounded-lg border border-emerald-500/30">
+              <div class="text-[10px] font-bold uppercase text-emerald-400">Support B Reaction (R<sub>B</sub>)</div>
+              <div id="t4-rb-val" class="text-base font-mono font-bold text-white mt-0.5">7.00 kN</div>
+            </div>
+          </div>
+
+          <div id="t4-proof-box" class="bg-lab-950 p-2.5 rounded-lg border border-slate-800 font-mono text-[11px] text-slate-200 leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const G = 9.81;
+    let activeTab = 0;
+    let quizMode = false;
+
+    function toggleQuizMode() {
+      quizMode = !quizMode;
+      const btn = document.getElementById('quizToggleBtn');
+      document.getElementById('quizIcon').textContent = quizMode ? '🙈' : '👁️';
+      document.getElementById('quizLabel').textContent = quizMode ? 'Quiz Mode: ON' : 'Quiz Mode: OFF';
+      btn.className = quizMode
+        ? 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-amber-500/20 border-amber-400 text-amber-300 whitespace-nowrap'
+        : 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 whitespace-nowrap';
+      updateTab1UI();
+      updateTab2UI();
+      updateTab4UI();
+      drawAllActive();
+    }
+
+    function switchTab(idx) {
+      activeTab = idx;
+      for (let i = 0; i < 4; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === idx) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition bg-cyan-400 text-slate-950 whitespace-nowrap';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          btn.className = 'px-2.5 py-1 rounded text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap';
+        }
+      }
+      requestAnimationFrame(drawAllActive);
+    }
+
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: w, height: h };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 3.5, headLen = 13, dashed = false) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (dashed) ctx.setLineDash([6, 5]);
+
+      const effectiveHead = Math.min(headLen, len * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - Math.cos(angle) * (effectiveHead * 0.7), y2 - Math.sin(angle) * (effectiveHead * 0.7));
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - effectiveHead * Math.cos(angle - Math.PI / 6.5), y2 - effectiveHead * Math.sin(angle - Math.PI / 6.5));
+      ctx.lineTo(x2 - effectiveHead * Math.cos(angle + Math.PI / 6.5), y2 - effectiveHead * Math.sin(angle + Math.PI / 6.5));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPillLabel(ctx, text, x, y, bgColor = 'rgba(15, 23, 42, 0.95)', textColor = '#f8fafc', borderColor = 'rgba(148, 163, 184, 0.45)') {
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      const w = ctx.measureText(text).width + 14;
+      const h = 21;
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // TAB 1: MOMENT OF A FORCE & COUPLES
+    // =========================================================================
+    let t1Mode = 'single';
+    let t1F = 50, t1R = 0.80, t1Ang = 90;
+    let t1CF = 40, t1CD = 0.60, t1CPiv = 0.00;
+    let t1DragTarget = null;
+
+    function setTab1Mode(mode) {
+      t1Mode = mode;
+      document.getElementById('t1-mode-single').className = mode === 'single'
+        ? 'py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition'
+        : 'py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+      document.getElementById('t1-mode-couple').className = mode === 'couple'
+        ? 'py-1.5 rounded text-xs font-semibold bg-cyan-400 text-slate-950 transition'
+        : 'py-1.5 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+
+      document.getElementById('t1-single-controls').classList.toggle('hidden', mode !== 'single');
+      document.getElementById('t1-couple-controls').classList.toggle('hidden', mode !== 'couple');
+
+      document.getElementById('t1-hint').innerHTML = mode === 'single'
+        ? 'Drag the <span class="text-rose-400 font-bold">Force arrowhead</span> to change angle &theta;, or drag the <span class="text-cyan-400 font-bold">application point</span> along the lever.'
+        : 'Adjust <span class="text-amber-400 font-bold">Pivot Offset (x)</span> to prove that the total moment of a couple (<span class="font-mono text-white">T = F &times; d</span>) is independent of pivot position.';
+
+      updateTab1UI();
+      drawTab1();
+    }
+
+    function setTab1Preset(f, r, ang) {
+      t1F = f; t1R = r; t1Ang = ang;
+      document.getElementById('t1-f').value = f;
+      document.getElementById('t1-r').value = r;
+      document.getElementById('t1-ang').value = ang;
+      updateTab1UI();
+      drawTab1();
+    }
+
+    function onTab1Input() {
+      t1F = Number(document.getElementById('t1-f').value);
+      t1R = Number(document.getElementById('t1-r').value);
+      t1Ang = Number(document.getElementById('t1-ang').value);
+      t1CF = Number(document.getElementById('t1-cf').value);
+      t1CD = Number(document.getElementById('t1-cd').value);
+      t1CPiv = Number(document.getElementById('t1-cpiv').value);
+      updateTab1UI();
+      drawTab1();
+    }
+
+    function updateTab1UI() {
+      if (t1Mode === 'single') {
+        document.getElementById('t1-f-val').textContent = `${t1F} N`;
+        document.getElementById('t1-r-val').textContent = `${t1R.toFixed(2)} m`;
+        document.getElementById('t1-ang-val').textContent = `${t1Ang}°`;
+
+        const rad = (t1Ang * Math.PI) / 180;
+        const dPerp = t1R * Math.sin(rad);
+        const moment = t1F * dPerp;
+        const dir = moment < 0.05 ? 'Zero turning effect' : 'Anticlockwise';
+
+        document.getElementById('t1-math-card').innerHTML = `
+          <div class="p-2.5 rounded-lg bg-lab-950 border border-emerald-500/30 space-y-1">
+            <div class="text-[11px] font-bold uppercase text-emerald-400">1. Perpendicular Distance (d<sub>&perp;</sub>)</div>
+            <div class="font-mono text-xs text-slate-300">d<sub>&perp;</sub> = r sin(&theta;) = ${t1R.toFixed(2)} &times; sin(${t1Ang}&deg;)</div>
+            <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+              <span class="text-xs text-slate-400">Perp. Distance:</span>
+              <span class="font-mono text-base font-bold text-emerald-300">${quizMode ? '? m' : dPerp.toFixed(3) + ' m'}</span>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-lab-950 border border-cyan-500/30 space-y-1">
+            <div class="text-[11px] font-bold uppercase text-cyan-400">2. Moment = F &times; d<sub>&perp;</sub></div>
+            <div class="font-mono text-xs text-slate-300">M = ${t1F} N &times; ${dPerp.toFixed(3)} m</div>
+            <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+              <span class="text-xs text-slate-400">${dir}:</span>
+              <span class="font-mono text-lg font-bold text-cyan-300">${quizMode ? '??? N m' : moment.toFixed(2) + ' N m'}</span>
+            </div>
+          </div>
+        `;
+        document.getElementById('t1-def-note').innerHTML = `<strong class="text-cyan-300">Definition:</strong> Moment = force &times; <em>perpendicular</em> distance from the pivot to the force's line of action (unit: <strong>N m</strong>).`;
+      } else {
+        document.getElementById('t1-cf-val').textContent = `${t1CF} N`;
+        document.getElementById('t1-cd-val').textContent = `${t1CD.toFixed(2)} m`;
+        document.getElementById('t1-cpiv-val').textContent = `${t1CPiv >= 0 ? '+' : ''}${t1CPiv.toFixed(2)} m`;
+
+        const d1 = t1CD / 2 + t1CPiv;
+        const d2 = t1CD / 2 - t1CPiv;
+        const m1 = t1CF * d1;
+        const m2 = t1CF * d2;
+        const torque = t1CF * t1CD;
+
+        document.getElementById('t1-math-card').innerHTML = `
+          <div class="p-2.5 rounded-lg bg-lab-950 border border-amber-500/30 space-y-1">
+            <div class="text-[11px] font-bold uppercase text-amber-400">Sum of Moments About Pivot P</div>
+            <div class="font-mono text-xs text-slate-300">M<sub>total</sub> = F(${d1.toFixed(2)}) + F(${d2.toFixed(2)})</div>
+            <div class="font-mono text-xs text-slate-400">= ${m1.toFixed(2)} + ${m2.toFixed(2)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-lab-950 border border-cyan-500/30 space-y-1">
+            <div class="text-[11px] font-bold uppercase text-cyan-400">Torque of Couple = F &times; d</div>
+            <div class="font-mono text-xs text-slate-300">T = ${t1CF} N &times; ${t1CD.toFixed(2)} m</div>
+            <div class="pt-1 border-t border-slate-800 flex justify-between items-center">
+              <span class="text-xs text-slate-400">Pure Rotation (Anticlockwise):</span>
+              <span class="font-mono text-lg font-bold text-cyan-300">${quizMode ? '??? N m' : torque.toFixed(2) + ' N m'}</span>
+            </div>
+          </div>
+        `;
+        document.getElementById('t1-def-note').innerHTML = `<strong class="text-emerald-300">Couple:</strong> Two equal, opposite, parallel coplanar forces. Resultant linear force = <strong>0 N</strong>; torque = <strong>F &times; d</strong> regardless of pivot.`;
+      }
+    }
+
+    function drawTab1() {
+      const canvas = document.getElementById('canvas-0');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      if (t1Mode === 'single') {
+        const pivX = Math.max(95, width * 0.22);
+        const pivY = height * 0.62;
+        const pxPerM = Math.min(340, (width - pivX - 80) / 1.25);
+        const rodLenPx = 1.25 * pxPerM;
+        const appX = pivX + t1R * pxPerM;
+        const appY = pivY;
+
+        // Lever / Spanner Arm
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(pivX - 14, pivY - 9, rodLenPx + 22, 18, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pivot Pin
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pivX, pivY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        drawPillLabel(ctx, 'PIVOT', pivX, pivY + 26, 'rgba(15,23,42,0.9)', '#fcd34d', '#fbbf24');
+
+        // Force Vector from (appX, appY) at angle t1Ang above positive x-axis
+        const rad = (t1Ang * Math.PI) / 180;
+        const fLen = 50 + (t1F / 120) * 95;
+        const tipX = appX + fLen * Math.cos(rad);
+        const tipY = appY - fLen * Math.sin(rad);
+
+        // Extended Line of Action (dashed)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(appX - 240 * Math.cos(rad), appY + 240 * Math.sin(rad));
+        ctx.lineTo(appX + 240 * Math.cos(rad), appY - 240 * Math.sin(rad));
+        ctx.stroke();
+        ctx.restore();
+
+        // Perpendicular distance drop from Pivot onto Line of Action
+        const ux = Math.cos(rad), uy = -Math.sin(rad);
+        const vx = pivX - appX, vy = pivY - appY;
+        const proj = vx * ux + vy * uy;
+        const footX = appX + proj * ux;
+        const footY = appY + proj * uy;
+        const dPerp = t1R * Math.sin(rad);
+
+        if (dPerp > 0.02) {
+          ctx.save();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pivX, pivY);
+          ctx.lineTo(footX, footY);
+          ctx.stroke();
+          ctx.restore();
+
+          // Right-angle box at foot
+          const sq = 10;
+          const nx = (footX - pivX) / Math.hypot(footX - pivX, footY - pivY);
+          const ny = (footY - pivY) / Math.hypot(footX - pivX, footY - pivY);
+          ctx.save();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(footX - nx * sq, footY - ny * sq);
+          ctx.lineTo(footX - nx * sq - ux * sq, footY - ny * sq - uy * sq);
+          ctx.lineTo(footX - ux * sq, footY - uy * sq);
+          ctx.stroke();
+          ctx.restore();
+
+          drawPillLabel(ctx, `d⊥ = ${dPerp.toFixed(2)} m`, (pivX + footX) / 2 - 22, (pivY + footY) / 2, 'rgba(16,185,129,0.22)', '#6ee7b7', '#34d399');
+        }
+
+        // Angle arc at application point
+        if (t1Ang > 4 && t1Ang < 176) {
+          ctx.save();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(appX, appY, 28, -rad, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.fillText(`θ=${t1Ang}°`, appX + 34, appY - 10);
+          ctx.restore();
+        }
+
+        // Application point handle
+        ctx.save();
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(appX, appY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        drawArrow(ctx, appX, appY, tipX, tipY, '#fb7185', 4.5, 16);
+        drawPillLabel(ctx, `F = ${t1F} N`, tipX + 28, tipY - 12, 'rgba(244,63,94,0.25)', '#fda4af', '#fb7185');
+        drawPillLabel(ctx, `r = ${t1R.toFixed(2)} m`, (pivX + appX) / 2, pivY + 24, 'rgba(6,182,212,0.2)', '#67e8f9', '#22d3ee');
+
+        canvas._t1Handles = { pivX, pivY, pxPerM, appX, appY, tipX, tipY };
+      } else {
+        // COUPLE DIAGRAM (Steering Wheel / Bar)
+        const cx = width * 0.5;
+        const cy = height * 0.52;
+        const pxPerM = Math.min(340, width * 0.55);
+        const halfSepPx = (t1CD / 2) * pxPerM;
+        const leftX = cx - halfSepPx;
+        const rightX = cx + halfSepPx;
+        const pivX = cx + t1CPiv * pxPerM;
+
+        // Steering bar
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(leftX - 18, cy - 9, halfSepPx * 2 + 36, 18, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Circular wheel guide
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, halfSepPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const fLen = 55 + (t1CF / 100) * 75;
+        // Left force DOWN, Right force UP -> Anticlockwise couple
+        drawArrow(ctx, leftX, cy, leftX, cy + fLen, '#fb7185', 4.5, 16);
+        drawArrow(ctx, rightX, cy, rightX, cy - fLen, '#fb7185', 4.5, 16);
+
+        drawPillLabel(ctx, `F = ${t1CF} N`, leftX - 48, cy + fLen * 0.55, 'rgba(244,63,94,0.25)', '#fda4af', '#fb7185');
+        drawPillLabel(ctx, `F = ${t1CF} N`, rightX + 48, cy - fLen * 0.55, 'rgba(244,63,94,0.25)', '#fda4af', '#fb7185');
+
+        // Separation dimension line d
+        const dimY = cy + fLen + 26;
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(leftX, dimY); ctx.lineTo(rightX, dimY);
+        ctx.moveTo(leftX, dimY - 5); ctx.lineTo(leftX, dimY + 5);
+        ctx.moveTo(rightX, dimY - 5); ctx.lineTo(rightX, dimY + 5);
+        ctx.stroke();
+        ctx.restore();
+        drawPillLabel(ctx, `d = ${t1CD.toFixed(2)} m`, cx, dimY, 'rgba(16,185,129,0.22)', '#6ee7b7', '#34d399');
+
+        // Pivot marker P
+        ctx.save();
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pivX, cy, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawPillLabel(ctx, 'Pivot P', pivX, cy - 22, 'rgba(15,23,42,0.9)', '#fcd34d', '#fbbf24');
+
+        canvas._t1Handles = null;
+      }
+    }
+
+    function initTab1Events() {
+      const canvas = document.getElementById('canvas-0');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (t1Mode !== 'single' || !canvas._t1Handles) return;
+        const p = getPos(e);
+        const h = canvas._t1Handles;
+        if (Math.hypot(p.x - h.tipX, p.y - h.tipY) < 22) t1DragTarget = 'tip';
+        else if (Math.hypot(p.x - h.appX, p.y - h.appY) < 20) t1DragTarget = 'app';
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const p = getPos(e);
+        const h = canvas._t1Handles;
+        if (!t1DragTarget) {
+          const hover = t1Mode === 'single' && h && (
+            Math.hypot(p.x - h.tipX, p.y - h.tipY) < 22 ||
+            Math.hypot(p.x - h.appX, p.y - h.appY) < 20
+          );
+          canvas.style.cursor = hover ? 'grab' : 'default';
+          return;
+        }
+        canvas.style.cursor = 'grabbing';
+        if (t1DragTarget === 'tip') {
+          const dx = p.x - h.appX;
+          const dy = h.appY - p.y;
+          let deg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI / 5) * 5;
+          t1Ang = Math.max(0, Math.min(180, deg));
+          document.getElementById('t1-ang').value = t1Ang;
+          onTab1Input();
+        } else if (t1DragTarget === 'app') {
+          const rRaw = (p.x - h.pivX) / h.pxPerM;
+          t1R = Math.max(0.10, Math.min(1.20, Math.round(rRaw * 20) / 20));
+          document.getElementById('t1-r').value = t1R;
+          onTab1Input();
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        t1DragTarget = null;
+        canvas.style.cursor = 'default';
+      });
+    }
+
+    // =========================================================================
+    // TAB 2: PRINCIPLE OF MOMENTS & METRE RULER PRACTICAL
+    // =========================================================================
+    let t2PivotCm = 50;
+    let t2IncludeRuler = false;
+    let t2RulerMass = 120;
+    let t2Masses = [
+      { id: 1, mass: 200, posCm: 25, color: '#22d3ee' },
+      { id: 2, mass: 250, posCm: 70, color: '#34d399' }
+    ];
+    let t2DragItem = null; // { type: 'pivot' } or { type: 'mass', idx }
+
+    function setTab2Preset(type) {
+      if (type === 'simple') {
+        t2PivotCm = 50;
+        t2IncludeRuler = false;
+        t2Masses = [
+          { id: 1, mass: 200, posCm: 25, color: '#22d3ee' },
+          { id: 2, mass: 250, posCm: 70, color: '#34d399' }
+        ];
+      } else if (type === 'multi') {
+        t2PivotCm = 50;
+        t2IncludeRuler = false;
+        t2Masses = [
+          { id: 1, mass: 200, posCm: 15, color: '#22d3ee' },
+          { id: 2, mass: 150, posCm: 30, color: '#a855f7' },
+          { id: 3, mass: 250, posCm: 90, color: '#34d399' }
+        ];
+      } else if (type === 'weighRuler') {
+        // Classic Slide #7-8 experiment: 120g ruler (CoM at 50cm) balanced by 100g mass at 14cm with pivot at 30cm
+        t2PivotCm = 30;
+        t2IncludeRuler = true;
+        t2RulerMass = 120;
+        t2Masses = [
+          { id: 1, mass: 100, posCm: 6, color: '#22d3ee' }
+        ];
+      }
+      document.getElementById('t2-piv').value = t2PivotCm;
+      document.getElementById('t2-include-ruler').checked = t2IncludeRuler;
+      document.getElementById('t2-ruler-mass').value = t2RulerMass;
+      renderTab2MassControls();
+      updateTab2UI();
+      drawTab2();
+    }
+
+    function renderTab2MassControls() {
+      const box = document.getElementById('t2-mass-list');
+      box.innerHTML = t2Masses.map((m, i) => `
+        <div class="flex items-center justify-between gap-2 text-xs bg-lab-950 px-2 py-1 rounded border border-slate-800">
+          <span class="font-bold" style="color:${m.color}">m${i + 1}</span>
+          <input type="range" min="50" max="400" step="25" value="${m.mass}" oninput="updateTab2MassVal(${i}, this.value)" class="w-24">
+          <span class="font-mono text-white w-12 text-right">${m.mass}g</span>
+          <span class="font-mono text-slate-400 w-14 text-right">@ ${m.posCm}cm</span>
+        </div>
+      `).join('');
+    }
+
+    function updateTab2MassVal(idx, val) {
+      t2Masses[idx].mass = Number(val);
+      renderTab2MassControls();
+      updateTab2UI();
+      drawTab2();
+    }
+
+    function onTab2Slider() {
+      t2PivotCm = Number(document.getElementById('t2-piv').value);
+      t2IncludeRuler = document.getElementById('t2-include-ruler').checked;
+      t2RulerMass = Number(document.getElementById('t2-ruler-mass').value);
+      updateTab2UI();
+      drawTab2();
+    }
+
+    function getTab2Moments() {
+      let acw = 0, cw = 0;
+      const acwTerms = [], cwTerms = [];
+
+      t2Masses.forEach((m, i) => {
+        const w = (m.mass / 1000) * G;
+        const dMeters = Math.abs(m.posCm - t2PivotCm) / 100;
+        const mom = w * dMeters;
+        if (m.posCm < t2PivotCm) {
+          acw += mom;
+          acwTerms.push(`${w.toFixed(2)}×${dMeters.toFixed(2)}`);
+        } else if (m.posCm > t2PivotCm) {
+          cw += mom;
+          cwTerms.push(`${w.toFixed(2)}×${dMeters.toFixed(2)}`);
+        }
+      });
+
+      if (t2IncludeRuler) {
+        const wR = (t2RulerMass / 1000) * G;
+        const dR = Math.abs(50 - t2PivotCm) / 100;
+        const momR = wR * dR;
+        if (50 < t2PivotCm) {
+          acw += momR;
+          acwTerms.push(`W_ruler(${wR.toFixed(2)})×${dR.toFixed(2)}`);
+        } else if (50 > t2PivotCm) {
+          cw += momR;
+          cwTerms.push(`W_ruler(${wR.toFixed(2)})×${dR.toFixed(2)}`);
+        }
+      }
+
+      return { acw, cw, diff: cw - acw, acwTerms, cwTerms };
+    }
+
+    function updateTab2UI() {
+      document.getElementById('t2-piv-val').textContent = `${t2PivotCm.toFixed(1)} cm`;
+      document.getElementById('t2-ruler-mass-val').textContent = `${t2RulerMass} g`;
+
+      const m = getTab2Moments();
+      document.getElementById('t2-acw-sum').textContent = quizMode ? '??? N m' : `${m.acw.toFixed(3)} N m`;
+      document.getElementById('t2-cw-sum').textContent = quizMode ? '??? N m' : `${m.cw.toFixed(3)} N m`;
+
+      const pill = document.getElementById('t2-status-pill');
+      if (Math.abs(m.diff) < 0.004) {
+        pill.textContent = '⚖ IN EQUILIBRIUM (ΣMcw = ΣMacw)';
+        pill.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs font-bold border shadow-lg bg-emerald-950/90 border-emerald-400 text-emerald-300';
+      } else if (m.diff > 0) {
+        pill.textContent = `↻ TIPS CLOCKWISE (Net = +${m.diff.toFixed(3)} N m)`;
+        pill.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs font-bold border shadow-lg bg-amber-950/90 border-amber-400 text-amber-300';
+      } else {
+        pill.textContent = `↺ TIPS ANTICLOCKWISE (Net = ${m.diff.toFixed(3)} N m)`;
+        pill.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs font-bold border shadow-lg bg-amber-950/90 border-amber-400 text-amber-300';
+      }
+
+      document.getElementById('t2-breakdown').innerHTML = quizMode
+        ? 'Quiz Mode active: Calculate ΣM<sub>acw</sub> and ΣM<sub>cw</sub> about the pivot.'
+        : `<span class="text-cyan-400">ΣMacw:</span> ${m.acwTerms.join(' + ') || '0'} = <strong>${m.acw.toFixed(3)} N m</strong><br>` +
+          `<span class="text-emerald-400">ΣMcw:</span> ${m.cwTerms.join(' + ') || '0'} = <strong>${m.cw.toFixed(3)} N m</strong>`;
+    }
+
+    function drawTab2() {
+      const canvas = document.getElementById('canvas-1');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const m = getTab2Moments();
+      const tiltRad = Math.max(-0.18, Math.min(0.18, m.diff * 0.45));
+
+      const margin = 52;
+      const rulerPx = width - margin * 2;
+      const pxPerCm = rulerPx / 100;
+      const pivX = margin + t2PivotCm * pxPerCm;
+      const pivY = height * 0.48;
+
+      // Support Stand & Triangular Fulcrum
+      ctx.save();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(pivX - 24, pivY + 26, 48, height - pivY - 26);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pivX, pivY + 7);
+      ctx.lineTo(pivX - 16, pivY + 32);
+      ctx.lineTo(pivX + 16, pivY + 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Rotated Metre Rule around (pivX, pivY)
+      ctx.save();
+      ctx.translate(pivX, pivY);
+      ctx.rotate(tiltRad);
+
+      const leftOff = -t2PivotCm * pxPerCm;
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(leftOff, -7, rulerPx, 14, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // cm ticks every 5 cm
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = '#090d16';
+      ctx.font = '700 9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      for (let cm = 0; cm <= 100; cm += 5) {
+        const tx = leftOff + cm * pxPerCm;
+        ctx.beginPath();
+        ctx.moveTo(tx, -7);
+        ctx.lineTo(tx, cm % 10 === 0 ? 1 : -3);
+        ctx.stroke();
+        if (cm % 10 === 0) ctx.fillText(String(cm), tx, 6);
+      }
+
+      // Ruler's own weight at 50 cm
+      if (t2IncludeRuler) {
+        const rx = leftOff + 50 * pxPerCm;
+        const wR = (t2RulerMass / 1000) * G;
+        drawArrow(ctx, rx, 7, rx, 75, '#fb7185', 3.5, 11);
+        drawPillLabel(ctx, `W_ruler=${wR.toFixed(2)}N`, rx, 90, 'rgba(244,63,94,0.25)', '#fda4af', '#fb7185');
+      }
+
+      // Hanging Slotted Masses
+      const massHandles = [];
+      t2Masses.forEach((item, idx) => {
+        const mx = leftOff + item.posCm * pxPerCm;
+        const w = (item.mass / 1000) * G;
+        const arrLen = 40 + (item.mass / 400) * 55;
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(mx, 7);
+        ctx.lineTo(mx, 22);
+        ctx.stroke();
+
+        ctx.fillStyle = item.color;
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(mx - 14, 22, 28, 18, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        drawArrow(ctx, mx, 40, mx, 40 + arrLen, item.color, 3.5, 11);
+        drawPillLabel(ctx, `${item.mass}g (${w.toFixed(2)}N)`, mx, 40 + arrLen + 14, 'rgba(15,23,42,0.92)', item.color, item.color);
+
+        // World coordinates for hit-testing
+        const wx = pivX + mx * Math.cos(tiltRad) - 30 * Math.sin(tiltRad);
+        const wy = pivY + mx * Math.sin(tiltRad) + 30 * Math.cos(tiltRad);
+        massHandles.push({ idx, wx, wy });
+      });
+
+      ctx.restore();
+
+      canvas._t2Handles = { margin, pxPerCm, pivX, pivY, massHandles };
+    }
+
+    function initTab2Events() {
+      const canvas = document.getElementById('canvas-1');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const h = canvas._t2Handles;
+        if (!h) return;
+        const p = getPos(e);
+        if (Math.hypot(p.x - h.pivX, p.y - (h.pivY + 20)) < 24) {
+          t2DragItem = { type: 'pivot' };
+          return;
+        }
+        for (const mh of h.massHandles) {
+          if (Math.hypot(p.x - mh.wx, p.y - mh.wy) < 26) {
+            t2DragItem = { type: 'mass', idx: mh.idx };
+            return;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const h = canvas._t2Handles;
+        const p = getPos(e);
+        if (!t2DragItem) {
+          let hover = false;
+          if (h) {
+            if (Math.hypot(p.x - h.pivX, p.y - (h.pivY + 20)) < 24) hover = true;
+            if (h.massHandles.some(mh => Math.hypot(p.x - mh.wx, p.y - mh.wy) < 26)) hover = true;
+          }
+          canvas.style.cursor = hover ? 'grab' : 'default';
+          return;
+        }
+        canvas.style.cursor = 'grabbing';
+        const cm = Math.round((p.x - h.margin) / h.pxPerCm);
+        if (t2DragItem.type === 'pivot') {
+          t2PivotCm = Math.max(15, Math.min(85, cm));
+          document.getElementById('t2-piv').value = t2PivotCm;
+          updateTab2UI();
+          drawTab2();
+        } else if (t2DragItem.type === 'mass') {
+          t2Masses[t2DragItem.idx].posCm = Math.max(2, Math.min(98, cm));
+          renderTab2MassControls();
+          updateTab2UI();
+          drawTab2();
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        t2DragItem = null;
+        canvas.style.cursor = 'default';
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: CENTRE OF MASS & PLUMB-LINE EXPERIMENT
+    // =========================================================================
+    const laminaShapes = {
+      irregular: {
+        pts: [
+          { x: -110, y: -80 },
+          { x: 95, y: -95 },
+          { x: 130, y: 25 },
+          { x: 35, y: 105 },
+          { x: -95, y: 70 }
+        ],
+        pins: [
+          { x: -92, y: -64, label: 'Pin A' },
+          { x: 80, y: -78, label: 'Pin B' },
+          { x: 110, y: 18, label: 'Pin C' }
+        ],
+        com: { x: 8.5, y: -2.5 }
+      },
+      lshape: {
+        pts: [
+          { x: -90, y: -110 },
+          { x: -20, y: -110 },
+          { x: -20, y: 40 },
+          { x: 100, y: 40 },
+          { x: 100, y: 105 },
+          { x: -90, y: 105 }
+        ],
+        pins: [
+          { x: -75, y: -95, label: 'Pin A' },
+          { x: 84, y: 54, label: 'Pin B' },
+          { x: -75, y: 90, label: 'Pin C' }
+        ],
+        com: { x: -25, y: 22 }
+      },
+      crescent: {
+        pts: [
+          { x: -85, y: -105 },
+          { x: 45, y: -95 },
+          { x: 95, y: -35 },
+          { x: 95, y: 35 },
+          { x: 45, y: 95 },
+          { x: -85, y: 105 },
+          { x: -5, y: 55 },
+          { x: 18, y: 0 },
+          { x: -5, y: -55 }
+        ],
+        pins: [
+          { x: -65, y: -90, label: 'Pin A' },
+          { x: 75, y: 0, label: 'Pin B' },
+          { x: -65, y: 90, label: 'Pin C' }
+        ],
+        com: { x: 36, y: 0 } // Outside the inner cutout!
+      }
+    };
+
+    let t3ShapeKey = 'irregular';
+    let t3ActivePin = 0;
+    let t3CurrentAngle = 0;
+    let t3TargetAngle = 0;
+    let t3DrawnLines = []; // { p1, p2, color }
+    let t3RevealCoM = false;
+
+    function computeEquilibriumAngle(shape, pinIdx) {
+      const pin = shape.pins[pinIdx];
+      const dx = shape.com.x - pin.x;
+      const dy = shape.com.y - pin.y;
+      // Rotate shape so vector (dx, dy) points straight down (+Y: angle PI/2)
+      return Math.PI / 2 - Math.atan2(dy, dx);
+    }
+
+    function setTab3Shape(key) {
+      t3ShapeKey = key;
+      ['irregular', 'lshape', 'crescent'].forEach(k => {
+        const btn = document.getElementById(`t3-shp-${k}`);
+        btn.className = k === key
+          ? 'py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-400 text-slate-950 transition'
+          : 'py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      });
+      resetTab3Experiment();
+    }
+
+    function selectTab3Pin(idx) {
+      t3ActivePin = idx;
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`t3-pin-${i}`);
+        btn.className = i === idx
+          ? 'py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition'
+          : 'py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      });
+      const shape = laminaShapes[t3ShapeKey];
+      t3TargetAngle = computeEquilibriumAngle(shape, idx);
+      t3CurrentAngle = t3TargetAngle - 0.55; // Swing into vertical equilibrium!
+    }
+
+    function markPlumbLine() {
+      const shape = laminaShapes[t3ShapeKey];
+      const pin = shape.pins[t3ActivePin];
+      const ang = t3TargetAngle; // Exact vertical line in shape local coordinates
+      const vx = Math.sin(ang);
+      const vy = Math.cos(ang);
+      const colors = ['#22d3ee', '#34d399', '#a855f7'];
+      t3DrawnLines = t3DrawnLines.filter(l => l.pinIdx !== t3ActivePin);
+      t3DrawnLines.push({
+        pinIdx: t3ActivePin,
+        p1: { x: pin.x - vx * 40, y: pin.y - vy * 40 },
+        p2: { x: pin.x + vx * 260, y: pin.y + vy * 260 },
+        color: colors[t3ActivePin]
+      });
+      drawTab3();
+    }
+
+    function toggleRevealCoM() {
+      t3RevealCoM = !t3RevealCoM;
+      const btn = document.getElementById('t3-reveal-btn');
+      btn.textContent = t3RevealCoM ? '🙈 Hide True CoM' : '🎯 Reveal True CoM';
+      drawTab3();
+    }
+
+    function resetTab3Experiment() {
+      t3DrawnLines = [];
+      t3RevealCoM = false;
+      document.getElementById('t3-reveal-btn').textContent = '🎯 Reveal True CoM';
+      selectTab3Pin(0);
+    }
+
+    function drawTab3() {
+      const canvas = document.getElementById('canvas-2');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const shape = laminaShapes[t3ShapeKey];
+      const pin = shape.pins[t3ActivePin];
+      const anchorX = width * 0.5;
+      const anchorY = 92;
+
+      // Retort Clamp Stand behind lamina
+      ctx.save();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(anchorX - 110, anchorY - 8, 125, 16);
+      ctx.fillRect(anchorX - 110, anchorY - 8, 16, height - anchorY - 12);
+      ctx.fillRect(anchorX - 150, height - 24, 110, 12);
+      ctx.restore();
+
+      // Draw rotated lamina hanging from (anchorX, anchorY)
+      ctx.save();
+      ctx.translate(anchorX, anchorY);
+      ctx.rotate(t3CurrentAngle);
+      ctx.translate(-pin.x, -pin.y);
+
+      // Cardboard Lamina Polygon
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.35)';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      shape.pts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Marked Pencil Plumb Lines on Lamina
+      t3DrawnLines.forEach(line => {
+        ctx.save();
+        ctx.strokeStyle = line.color;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(line.p1.x, line.p1.y);
+        ctx.lineTo(line.p2.x, line.p2.y);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Suspension Holes A, B, C
+      shape.pins.forEach((p, idx) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = idx === t3ActivePin ? '#fbbf24' : '#090d16';
+        ctx.fill();
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      });
+
+      // True Centre of Mass Target
+      if (t3RevealCoM) {
+        ctx.beginPath();
+        ctx.arc(shape.com.x, shape.com.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#fb7185';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // Physical Plumb Line & Brass Bob hanging straight down from (anchorX, anchorY)
+      const bobY = height - 42;
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(anchorX, anchorY);
+      ctx.lineTo(anchorX, bobY);
+      ctx.stroke();
+
+      // Brass Plumb Bob
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(anchorX - 9, bobY - 12);
+      ctx.lineTo(anchorX + 9, bobY - 12);
+      ctx.lineTo(anchorX, bobY + 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pin Head at Anchor
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(anchorX, anchorY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawPillLabel(ctx, `${pin.label} Pivot`, anchorX + 55, anchorY - 14, 'rgba(15,23,42,0.9)', '#fcd34d', '#fbbf24');
+      drawPillLabel(ctx, 'Plumb Line', anchorX + 52, bobY - 14, 'rgba(15,23,42,0.9)', '#e2e8f0', '#64748b');
+    }
+
+    // =========================================================================
+    // TAB 4: TWO-SUPPORT BEAMS & ARBITRARY PIVOT CHOICE
+    // =========================================================================
+    let t4Xp = 1.0; // Mathematical pivot position (0 to 10 m)
+    let t4Wl = 12.0; // Vehicle load in kN
+    let t4Xl = 3.0;  // Vehicle position in m
+    let t4Wb = 8.0;  // Deck weight in kN (acts at 5.0 m)
+    const t4Xa = 1.0, t4Xb = 9.0, t4Len = 10.0;
+    let t4DragTarget = null; // 'pivot' or 'load'
+
+    function setTab4Pivot(pos) {
+      t4Xp = pos;
+      document.getElementById('t4-xp').value = pos;
+      onTab4Slider();
+    }
+
+    function onTab4Slider() {
+      t4Xp = Number(document.getElementById('t4-xp').value);
+      t4Wl = Number(document.getElementById('t4-wl').value);
+      t4Xl = Number(document.getElementById('t4-xl').value);
+      t4Wb = Number(document.getElementById('t4-wb').value);
+      updateTab4UI();
+      drawTab4();
+    }
+
+    function updateTab4UI() {
+      let note = '';
+      if (Math.abs(t4Xp - t4Xa) < 0.05) note = ' (At Support A → eliminates R_A!)';
+      else if (Math.abs(t4Xp - t4Xb) < 0.05) note = ' (At Support B → eliminates R_B!)';
+      document.getElementById('t4-xp-val').textContent = `${t4Xp.toFixed(1)} m${note}`;
+      document.getElementById('t4-wl-val').textContent = `${t4Wl.toFixed(1)} kN`;
+      document.getElementById('t4-xl-val').textContent = `${t4Xl.toFixed(1)} m`;
+      document.getElementById('t4-wb-val').textContent = `${t4Wb.toFixed(1)} kN`;
+
+      // Highlight quick-select buttons
+      document.getElementById('t4-piv-a').className = Math.abs(t4Xp - 1.0) < 0.05
+        ? 'py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+        : 'py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      document.getElementById('t4-piv-b').className = Math.abs(t4Xp - 9.0) < 0.05
+        ? 'py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+        : 'py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      document.getElementById('t4-piv-mid').className = Math.abs(t4Xp - 5.0) < 0.05
+        ? 'py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+        : 'py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+
+      // True support reactions:
+      // Moments about A (x=1.0): Rb * (9 - 1) = Wl * (xl - 1) + Wb * (5 - 1)
+      const Rb = (t4Wl * (t4Xl - t4Xa) + t4Wb * (5.0 - t4Xa)) / (t4Xb - t4Xa);
+      const Ra = (t4Wl + t4Wb) - Rb;
+
+      document.getElementById('t4-ra-val').textContent = quizMode ? '??? kN' : `${Ra.toFixed(2)} kN`;
+      document.getElementById('t4-rb-val').textContent = quizMode ? '??? kN' : `${Rb.toFixed(2)} kN`;
+
+      // Generate moment equation about chosen pivot x_p
+      const dA = Math.abs(t4Xa - t4Xp).toFixed(1);
+      const dB = Math.abs(t4Xb - t4Xp).toFixed(1);
+      const dL = Math.abs(t4Xl - t4Xp).toFixed(1);
+      const dDeck = Math.abs(5.0 - t4Xp).toFixed(1);
+
+      const proofBox = document.getElementById('t4-proof-box');
+      if (Math.abs(t4Xp - t4Xa) < 0.05) {
+        proofBox.innerHTML =
+          `<div class="text-amber-300 font-sans font-bold text-[10px] uppercase mb-1">Moments About Support A (d_A = 0 m → R_A × 0 = 0!)</div>` +
+          `<div>ΣMcw = ΣMacw:</div>` +
+          `<div>${t4Wl.toFixed(1)}(${dL}) + ${t4Wb.toFixed(1)}(${dDeck}) = R<sub>B</sub>(${dB})</div>` +
+          `<div class="text-emerald-300 mt-1">R<sub>B</sub> = <strong>${quizMode ? '?' : Rb.toFixed(2) + ' kN'}</strong> &nbsp;|&nbsp; R<sub>A</sub> = (W<sub>L</sub>+W<sub>B</sub>) − R<sub>B</sub> = <strong>${quizMode ? '?' : Ra.toFixed(2) + ' kN'}</strong></div>`;
+      } else if (Math.abs(t4Xp - t4Xb) < 0.05) {
+        proofBox.innerHTML =
+          `<div class="text-amber-300 font-sans font-bold text-[10px] uppercase mb-1">Moments About Support B (d_B = 0 m → R_B × 0 = 0!)</div>` +
+          `<div>ΣMcw = ΣMacw:</div>` +
+          `<div>R<sub>A</sub>(${dA}) = ${t4Wl.toFixed(1)}(${dL}) + ${t4Wb.toFixed(1)}(${dDeck})</div>` +
+          `<div class="text-cyan-300 mt-1">R<sub>A</sub> = <strong>${quizMode ? '?' : Ra.toFixed(2) + ' kN'}</strong> &nbsp;|&nbsp; R<sub>B</sub> = (W<sub>L</sub>+W<sub>B</sub>) − R<sub>A</sub> = <strong>${quizMode ? '?' : Rb.toFixed(2) + ' kN'}</strong></div>`;
+      } else {
+        proofBox.innerHTML =
+          `<div class="text-amber-300 font-sans font-bold text-[10px] uppercase mb-1">Arbitrary Pivot at x = ${t4Xp.toFixed(1)} m (Both R_A &amp; R_B appear)</div>` +
+          `<div>ΣMcw = ΣMacw:</div>` +
+          `<div>R<sub>A</sub>(${dA}) + [cw loads] = R<sub>B</sub>(${dB}) + [acw loads]</div>` +
+          `<div class="text-slate-400 mt-1">Valid, but requires solving simultaneously with R<sub>A</sub> + R<sub>B</sub> = ${(t4Wl + t4Wb).toFixed(1)} kN!</div>`;
+      }
+    }
+
+    function drawTab4() {
+      const canvas = document.getElementById('canvas-3');
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      const margin = 56;
+      const beamPx = width - margin * 2;
+      const pxPerM = beamPx / t4Len;
+      const beamY = height * 0.52;
+
+      const xA = margin + t4Xa * pxPerM;
+      const xB = margin + t4Xb * pxPerM;
+      const xL = margin + t4Xl * pxPerM;
+      const xDeck = margin + 5.0 * pxPerM;
+      const xP = margin + t4Xp * pxPerM;
+
+      const Rb = (t4Wl * (t4Xl - t4Xa) + t4Wb * (5.0 - t4Xa)) / (t4Xb - t4Xa);
+      const Ra = (t4Wl + t4Wb) - Rb;
+
+      // Support Pillars A & B
+      [xA, xB].forEach(sx => {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, beamY + 12);
+        ctx.lineTo(sx - 18, beamY + 46);
+        ctx.lineTo(sx + 18, beamY + 46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Bridge Deck Beam
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(margin, beamY - 12, beamPx, 24, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Metre scale marks along deck
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      for (let m = 0; m <= 10; m++) {
+        const mx = margin + m * pxPerM;
+        ctx.beginPath();
+        ctx.moveTo(mx, beamY - 12);
+        ctx.lineTo(mx, beamY - 5);
+        ctx.stroke();
+        ctx.fillText(`${m}m`, mx, beamY + 4);
+      }
+
+      // Vehicle Block on top of deck
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(xL - 26, beamY - 42, 52, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.fillText('LOAD', xL, beamY - 25);
+
+      const fScale = 4.2;
+
+      // Downward Deck Weight at 5.0m
+      drawArrow(ctx, xDeck, beamY + 12, xDeck, beamY + 12 + t4Wb * fScale, '#94a3b8', 3.5, 11);
+      drawPillLabel(ctx, `W_deck=${t4Wb.toFixed(1)}kN`, xDeck, beamY + 26 + t4Wb * fScale, 'rgba(15,23,42,0.9)', '#cbd5e1', '#64748b');
+
+      // Downward Vehicle Load at xL
+      drawArrow(ctx, xL, beamY + 12, xL, beamY + 12 + t4Wl * fScale, '#fb7185', 4, 13);
+      drawPillLabel(ctx, `W_L=${t4Wl.toFixed(1)}kN`, xL, beamY + 26 + t4Wl * fScale, 'rgba(244,63,94,0.25)', '#fda4af', '#fb7185');
+
+      // Upward Support Reactions R_A & R_B
+      const raLen = Math.max(22, Ra * fScale);
+      const rbLen = Math.max(22, Rb * fScale);
+      drawArrow(ctx, xA, beamY - 12, xA, beamY - 12 - raLen, '#22d3ee', 4.5, 14);
+      drawPillLabel(ctx, quizMode ? 'R_A = ?' : `R_A=${Ra.toFixed(2)}kN`, xA, beamY - 26 - raLen, 'rgba(6,182,212,0.25)', '#67e8f9', '#22d3ee');
+
+      drawArrow(ctx, xB, beamY - 12, xB, beamY - 12 - rbLen, '#34d399', 4.5, 14);
+      drawPillLabel(ctx, quizMode ? 'R_B = ?' : `R_B=${Rb.toFixed(2)}kN`, xB, beamY - 26 - rbLen, 'rgba(16,185,129,0.25)', '#6ee7b7', '#34d399');
+
+      // Mathematical Pivot Marker (P)
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xP, beamY - 68);
+      ctx.lineTo(xP, beamY + 75);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(xP, beamY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      drawPillLabel(ctx, `PIVOT P (${t4Xp.toFixed(1)}m)`, xP, beamY - 78, 'rgba(245,158,11,0.25)', '#fcd34d', '#fbbf24');
+
+      canvas._t4Handles = { margin, pxPerM, beamY, xP, xL };
+    }
+
+    function initTab4Events() {
+      const canvas = document.getElementById('canvas-3');
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const h = canvas._t4Handles;
+        if (!h) return;
+        const p = getPos(e);
+        if (Math.hypot(p.x - h.xP, p.y - h.beamY) < 22) {
+          t4DragTarget = 'pivot';
+        } else if (Math.hypot(p.x - h.xL, p.y - (h.beamY - 28)) < 28) {
+          t4DragTarget = 'load';
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const h = canvas._t4Handles;
+        const p = getPos(e);
+        if (!t4DragTarget) {
+          const hover = h && (
+            Math.hypot(p.x - h.xP, p.y - h.beamY) < 22 ||
+            Math.hypot(p.x - h.xL, p.y - (h.beamY - 28)) < 28
+          );
+          canvas.style.cursor = hover ? 'grab' : 'default';
+          return;
+        }
+        canvas.style.cursor = 'grabbing';
+        const mPos = Math.round(((p.x - h.margin) / h.pxPerM) * 2) / 2;
+        if (t4DragTarget === 'pivot') {
+          t4Xp = Math.max(0, Math.min(10, mPos));
+          document.getElementById('t4-xp').value = t4Xp;
+        } else if (t4DragTarget === 'load') {
+          t4Xl = Math.max(1.0, Math.min(9.0, mPos));
+          document.getElementById('t4-xl').value = t4Xl;
+        }
+        onTab4Slider();
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        t4DragTarget = null;
+        canvas.style.cursor = 'default';
+      });
+    }
+
+    // =========================================================================
+    // MAIN LOOP & INITIALIZATION
+    // =========================================================================
+    function drawAllActive() {
+      if (activeTab === 0) drawTab1();
+      else if (activeTab === 1) drawTab2();
+      else if (activeTab === 2) drawTab3();
+      else if (activeTab === 3) drawTab4();
+    }
+
+    function mainLoop() {
+      if (activeTab === 2 && Math.abs(t3TargetAngle - t3CurrentAngle) > 0.002) {
+        t3CurrentAngle += (t3TargetAngle - t3CurrentAngle) * 0.12;
+        drawTab3();
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      initTab1Events();
+      initTab2Events();
+      initTab4Events();
+
+      updateTab1UI();
+      renderTab2MassControls();
+      updateTab2UI();
+      selectTab3Pin(0);
+      updateTab4UI();
+
+      const ro = new ResizeObserver(() => drawAllActive());
+      [0, 1, 2, 3].forEach(i => {
+        const el = document.getElementById(`canvas-wrap-${i}`);
+        if (el) ro.observe(el);
+      });
+
+      switchTab(0);
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
