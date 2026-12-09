@@ -54,5 +54,12 @@
     "title": "A-Level Physics: Moments, Couples & Equilibrium",
     "description": "Interactive A-Level Physics simulation.",
     "file": "sims/moments_and_equilibrium_lab.html"
+  },
+  {
+    "id": "moments-and-equilibrium",
+    "topic": "Mechanics",
+    "title": "Moments, Couples & Equilibrium",
+    "description": "Explore moments of forces and couples, balance a metre rule to weigh it experimentally, locate the centre of mass of irregular laminas via plumb lines, and solve two-support beams using arbitrary pivot points.",
+    "file": "sims/moments_and_equilibrium_lab.html"
   }
 ]
