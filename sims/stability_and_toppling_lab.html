@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="sim-topic" content="Mechanics" />
+  <meta name="description" content="Explore stable, unstable, and neutral equilibrium, double-decker bus tilt testing, a block toppling moments lab, and the tan θc = b / 2h mathematical proof." />
+  <title>Stability, Centre of Mass &amp; Toppling</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Zero external dependencies, crisp academic dark UI)
+       ========================================================================== */
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #273549;
+      --border-subtle: #334155;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-blue-dim: rgba(56, 189, 248, 0.15);
+      --accent-amber: #fbbf24;
+      --accent-amber-dim: rgba(251, 191, 36, 0.16);
+      --accent-emerald: #34d399;
+      --accent-emerald-dim: rgba(52, 211, 153, 0.16);
+      --accent-rose: #fb7185;
+      --accent-rose-dim: rgba(251, 113, 133, 0.16);
+      --accent-violet: #a78bfa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       LAYOUT SHELL
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      height: 100vh;
+    }
+
+    /* Top Header & Navigation Tabs */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (min-width: 1100px) {
+      .brand-sub { display: inline; }
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      background: rgba(148, 163, 184, 0.16);
+      color: inherit;
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--accent-blue-dim);
+      color: var(--accent-blue);
+    }
+
+    /* Main Workspace Split */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage-container {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      background: radial-gradient(circle at 50% 35%, #131c31 0%, #090d16 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#simCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Stage HUD Badges */
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .status-badge {
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .status-stable { background: var(--accent-emerald-dim); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .status-unstable { background: var(--accent-amber-dim); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .status-neutral { background: var(--accent-blue-dim); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .status-toppling { background: var(--accent-rose-dim); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.4); }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Right Control Sidebar */
+    .sidebar {
+      width: 400px;
+      max-width: 100%;
+      background-color: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .stage-container {
+        height: 54vh;
+        min-height: 360px;
+      }
+      .sidebar {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+        overflow-y: visible;
+      }
+    }
+
+    /* ==========================================================================
+       SIDEBAR CARDS, CONTROLS, BUTTONS & EQUATIONS
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding-bottom: 7px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .val-readout {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #090d16;
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      background: #090d16;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn.active {
+      background: var(--accent-blue-dim);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: var(--accent-amber-dim);
+      color: var(--accent-amber);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald-dim);
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .btn-rose {
+      background: var(--accent-rose-dim);
+      color: var(--accent-rose);
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
+    /* Checkboxes / Toggles */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      accent-color: var(--accent-blue);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* Telemetry / Live Physics Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Equation & Theory Box */
+    .eq-box {
+      background: #090d16;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .eq-formula {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--accent-amber);
+      margin: 4px 0;
+      font-weight: 600;
+    }
+
+    /* Practical Data Table & Challenge */
+    .data-table-wrap {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: #090d16;
+    }
+
+    table.lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-align: right;
+    }
+
+    table.lab-table th, table.lab-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    table.lab-table th {
+      background: #1e293b;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .num-input {
+      flex: 1;
+      min-width: 0;
+      background: #090d16;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 7px 9px;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .feedback-banner {
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback-banner.show { display: block; }
+    .feedback-ok { background: var(--accent-emerald-dim); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .feedback-err { background: var(--accent-rose-dim); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.4); }
+
+    /* Step cards for Mode 4 Proof */
+    .proof-step {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .proof-step.active {
+      border-color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.07);
+    }
+
+    .proof-step-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 3px;
+    }
+
+    .proof-step.active .proof-step-title {
+      color: var(--accent-amber);
+    }
+
+    .proof-step-body {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER & 4 LESSON MODES -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">A-Level Physics</span>
+        <div>
+          <div class="brand-title">Centre of Mass, Equilibrium &amp; Toppling</div>
+          <div class="brand-sub">Moments, Stability Conditions &amp; Practical Investigation Lab</div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Lesson Modules">
+        <button class="tab-btn active" data-mode="equilibrium" role="tab" aria-selected="true">
+          <span class="tab-num">1</span> Equilibrium &amp; Shapes
+        </button>
+        <button class="tab-btn" data-mode="bus" role="tab" aria-selected="false">
+          <span class="tab-num">2</span> Bus Tilt Test
+        </button>
+        <button class="tab-btn" data-mode="practical" role="tab" aria-selected="false">
+          <span class="tab-num">3</span> Block Toppling Lab
+        </button>
+        <button class="tab-btn" data-mode="proof" role="tab" aria-selected="false">
+          <span class="tab-num">4</span> Mathematical Proof
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN INTERACTIVE WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT / TOP CANVAS STAGE -->
+      <section class="stage-container" id="stageContainer">
+        <canvas id="simCanvas"></canvas>
+
+        <!-- Floating Live Status HUD -->
+        <div class="stage-hud-top">
+          <div class="hud-pill" id="hudStatusPill">
+            <span>State:</span>
+            <span class="status-badge status-stable" id="hudStateBadge">Stable Equilibrium</span>
+          </div>
+          <div class="hud-pill" id="hudPrimaryMetric">
+            <span>Tilt θ = <strong id="hudThetaVal">0.0°</strong></span>
+            <span>|</span>
+            <span>Critical θ<sub>c</sub> = <strong id="hudCritVal">26.6°</strong></span>
+          </div>
+        </div>
+
+        <div class="stage-hint" id="stageHint">
+          💡 Click and drag the object left or right to tilt it, then release to test restoring vs. toppling torque.
+        </div>
+      </section>
+
+      <!-- RIGHT CONTROL & THEORY PANEL -->
+      <aside class="sidebar" id="sidebarContent">
+        <!-- Dynamically populated per selected mode -->
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * A-LEVEL PHYSICS SIMULATION: STABILITY, CENTRE OF MASS & TOPPLING
+     * Pure HTML5 Canvas + Vanilla JS (Zero external dependencies)
+     * ============================================================================
+     */
+
+    const G = 9.81; // Standard gravitational field strength (N/kg or m/s^2)
+
+    // Global application state across all 4 lesson modules
+    const state = {
+      mode: 'equilibrium', // 'equilibrium' | 'bus' | 'practical' | 'proof'
+      lastTime: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartAngle: 0,
+
+      // ------------------------------------------------------------------------
+      // MODE 1: Equilibrium & Shapes (Uniform vs Non-Uniform)
+      // ------------------------------------------------------------------------
+      eq: {
+        shape: 'uniform-block', // 'uniform-block' | 'weighted-base' | 'top-heavy' | 'cone-upright' | 'cone-inverted' | 'sphere'
+        theta: 0,               // Tilt angle in radians (+ clockwise, - anticlockwise)
+        omega: 0,               // Angular velocity (rad/s)
+        rollX: 0,               // Horizontal roll displacement for neutral sphere (m)
+        rollV: 0,               // Horizontal velocity for sphere (m/s)
+        toppled: false,
+        showCoM: true,
+        showWeightLine: true,
+        showNormal: true,
+        showBase: true
+      },
+
+      // ------------------------------------------------------------------------
+      // MODE 2: Bus Tilt Test (Double-Decker Inclined Ramp)
+      // ------------------------------------------------------------------------
+      bus: {
+        rampDeg: 0,             // Ramp angle in degrees (0 to 50)
+        preset: 'empty',        // 'empty' | 'lower-full' | 'upper-full' | 'custom'
+        comHeightM: 1.85,       // Height of CoM above road (m)
+        trackWidthM: 2.50,      // Track width b between wheel centres (m)
+        massKg: 12000,          // Total bus mass (kg)
+        muStatic: 0.85,         // Tyre-to-test-rig high-grip surface coefficient
+        autoTilting: false,
+        toppleAnimAngle: 0,     // Extra rotation once critical angle exceeded
+        toppled: false,
+        showTriangle: true,
+        showForces: true
+      },
+
+      // ------------------------------------------------------------------------
+      // MODE 3: Practical Investigation (Toppling a Wooden Block)
+      // Apparatus: 20cm x 8cm x 8cm block, pulley, 20g slotted masses, string
+      // ------------------------------------------------------------------------
+      prac: {
+        trueBlockMassG: 340,    // True mass of wooden block in grams (e.g. 340g -> 3.34 N)
+        mysteryMode: false,     // Hides true mass/weight for student investigation
+        blockHeightCm: 20.0,    // 20.0 cm
+        blockWidthCm: 8.0,      // 8.0 cm (b = 8.0 cm, b/2 = 4.0 cm)
+        stringHeightCm: 16.0,   // Height h where string attaches (5.0 to 20.0 cm)
+        slottedMassesCount: 0,  // Number of 20g slotted masses (0 to 15)
+        hangerMassG: 20,        // Mass of hanger itself (20g) -> 0 masses = 0g or hanger included
+        includeHanger: false,   // Toggle whether hanger starts at 0g or 20g base
+        preventSliding: true,   // Sticky tape / stop at pivot corner P (Option B in lesson)
+        muBench: 0.42,          // Wood-on-bench static friction coefficient if un-taped
+        blockAngle: 0,          // Tilt angle in radians when toppling
+        blockOmega: 0,
+        slideOffsetCm: 0,       // Horizontal slide if friction exceeded
+        status: 'resting',      // 'resting' | 'toppling' | 'sliding'
+        trials: [],             // Recorded experimental data rows
+        studentGuessG: '',
+        guessFeedback: null
+      },
+
+      // ------------------------------------------------------------------------
+      // MODE 4: Mathematical Proof & Vector Sandbox
+      // ------------------------------------------------------------------------
+      proof: {
+        proofType: 'tilting',   // 'tilting' (tan theta_c = b / 2h) | 'moments' (F*h = W*b/2)
+        bCm: 10.0,              // Base width b (cm)
+        hCm: 16.0,              // CoM or pull height h (cm)
+        thetaDeg: 17.4,         // Tilt angle in degrees
+        activeStep: 1,          // Highlighted step (1 to 4)
+        showRightTriangle: true,
+        showDimensions: true
+      }
+    };
+
+    // Canvas & Context references
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageContainer = document.getElementById('stageContainer');
+    const sidebar = document.getElementById('sidebarContent');
+
+    // HUD DOM references
+    const hudStateBadge = document.getElementById('hudStateBadge');
+    const hudPrimaryMetric = document.getElementById('hudPrimaryMetric');
+    const stageHint = document.getElementById('stageHint');
+
+    // Resize handling with DevicePixelRatio support for razor-sharp vectors
+    let canvasWidth = 800;
+    let canvasHeight = 600;
+
+    function resizeCanvas() {
+      const rect = stageContainer.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = Math.floor(canvasWidth * dpr);
+      canvas.height = Math.floor(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // ============================================================================
+    // SHAPE SPECIFICATIONS FOR MODE 1 (EQUILIBRIUM & SHAPES)
+    // ============================================================================
+    const EQ_SHAPES = {
+      'uniform-block': {
+        name: 'Uniform Block',
+        desc: 'Geometric centre = Centre of Mass. Moderate base width gives good stability.',
+        b: 0.14,      // Base width (m)
+        H: 0.24,      // Total height (m)
+        hCoM: 0.12,   // CoM height from base (m)
+        type: 'rect',
+        fill: '#334155',
+        accent: '#38bdf8'
+      },
+      'weighted-base': {
+        name: 'Weighted Base (Low CoM)',
+        desc: 'Heavy lead base lowers the CoM dramatically, increasing the critical toppling angle θc.',
+        b: 0.14,
+        H: 0.24,
+        hCoM: 0.045,  // Very low CoM
+        type: 'rect-low',
+        fill: '#334155',
+        accent: '#34d399'
+      },
+      'top-heavy': {
+        name: 'Top-Heavy Block (High CoM)',
+        desc: 'Mass concentrated near the top raises the CoM, making the critical toppling angle θc small.',
+        b: 0.14,
+        H: 0.24,
+        hCoM: 0.195,  // Very high CoM
+        type: 'rect-high',
+        fill: '#334155',
+        accent: '#fb7185'
+      },
+      'cone-upright': {
+        name: 'Upright Cone (Stable)',
+        desc: 'Wide circular base and low CoM (at H/4). Tilting raises the CoM; weight creates a restoring moment.',
+        b: 0.18,
+        H: 0.24,
+        hCoM: 0.06,   // Solid cone CoM = H/4
+        type: 'cone-up',
+        fill: '#334155',
+        accent: '#34d399'
+      },
+      'cone-inverted': {
+        name: 'Cone on Apex (Unstable)',
+        desc: 'Infinitesimally narrow base of support. Any tiny perturbation shifts W outside the pivot, lowering CoM.',
+        b: 0.002,    // Point pivot
+        H: 0.24,
+        hCoM: 0.18,   // 3H/4 above apex
+        type: 'cone-down',
+        fill: '#334155',
+        accent: '#fbbf24'
+      },
+      'sphere': {
+        name: 'Uniform Sphere (Neutral)',
+        desc: 'CoM height remains constant when rolled. Line of action of W always passes through the point of contact.',
+        b: 0.0,
+        H: 0.20,      // Diameter 0.20m -> Radius 0.10m
+        hCoM: 0.10,
+        type: 'sphere',
+        fill: '#334155',
+        accent: '#38bdf8'
+      }
+    };
+
+    // ============================================================================
+    // VECTOR & GEOMETRY DRAWING UTILITIES
+    // ============================================================================
+    function drawArrow(x1, y1, x2, y2, color, width = 2.5, headLen = 10, dashed = false) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([6, 5]);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(
+        x2 - headLen * Math.cos(angle - Math.PI / 7),
+        y2 - headLen * Math.sin(angle - Math.PI / 7)
+      );
+      ctx.lineTo(
+        x2 - headLen * Math.cos(angle + Math.PI / 7),
+        y2 - headLen * Math.sin(angle + Math.PI / 7)
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCoMMarker(x, y, radius = 8) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Outer ring
+      ctx.beginPath();
+      ctx.arc(0, 0, radius + 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.stroke();
+
+      // Alternating black/yellow quadrants (standard physics CoM symbol)
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#0f172a';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawAngleArc(cx, cy, r, startAngle, endAngle, color, label) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAngle, endAngle, endAngle < startAngle);
+      ctx.stroke();
+
+      if (label) {
+        const mid = (startAngle + endAngle) / 2;
+        const lx = cx + (r + 18) * Math.cos(mid);
+        const ly = cy + (r + 18) * Math.sin(mid);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function drawLabGrid(floorY) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      const step = 36;
+      for (let x = (canvasWidth % step) / 2; x < canvasWidth; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, floorY);
+        ctx.stroke();
+      }
+      for (let y = floorY - step; y > 0; y -= step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasWidth, y);
+        ctx.stroke();
+      }
+
+      // Solid lab bench / ground
+      const grad = ctx.createLinearGradient(0, floorY, 0, canvasHeight);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, floorY, canvasWidth, canvasHeight - floorY);
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(canvasWidth, floorY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLabelPill(text, x, y, bg = 'rgba(15, 23, 42, 0.88)', fg = '#f8fafc', border = '#334155') {
+      ctx.save();
+      ctx.font = '600 12px sans-serif';
+      const padX = 8;
+      const w = ctx.measureText(text).width + padX * 2;
+      const h = 22;
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // ============================================================================
+    // MODE 1: EQUILIBRIUM & SHAPES LOGIC + RENDERING
+    // ============================================================================
+    function getEqCriticalAngle(spec) {
+      if (spec.type === 'sphere' || spec.type === 'cone-down') return 0;
+      return Math.atan((spec.b / 2) / spec.hCoM);
+    }
+
+    function updateEquilibriumPhysics(dt) {
+      const eq = state.eq;
+      const spec = EQ_SHAPES[eq.shape];
+
+      if (state.isDragging) return;
+
+      if (spec.type === 'sphere') {
+        // Neutral equilibrium: damped rolling with zero restoring torque
+        eq.rollX += eq.rollV * dt;
+        eq.rollV *= Math.pow(0.15, dt);
+        const maxRoll = Math.min(canvasWidth * 0.34, 240);
+        if (eq.rollX > maxRoll) { eq.rollX = maxRoll; eq.rollV = 0; }
+        if (eq.rollX < -maxRoll) { eq.rollX = -maxRoll; eq.rollV = 0; }
+        eq.theta = eq.rollX / 75;
+        return;
+      }
+
+      const thetaC = getEqCriticalAngle(spec);
+      const absTheta = Math.abs(eq.theta);
+
+      if (absTheta < 0.0005 && Math.abs(eq.omega) < 0.002 && spec.type !== 'cone-down') {
+        eq.theta = 0;
+        eq.omega = 0;
+        eq.toppled = false;
+        return;
+      }
+
+      // Moment arm of Weight W around active pivot corner:
+      // Pivoting around right edge (+theta) or left edge (-theta)
+      const sign = eq.theta >= 0 ? 1 : -1;
+      const leverArm = (spec.b / 2) * Math.cos(absTheta) - spec.hCoM * Math.sin(absTheta);
+      // Angular acceleration proportional to -leverArm (restoring if leverArm > 0, toppling if leverArm < 0)
+      const kAcc = 34.0;
+      const alpha = -sign * kAcc * leverArm;
+
+      eq.omega += alpha * dt;
+      eq.omega *= Math.pow(0.12, dt); // Realistic air/contact damping
+      eq.theta += eq.omega * dt;
+
+      // Prevent passing back through flat base without realistic impact bounce/settle
+      if (spec.type !== 'cone-down') {
+        if (sign > 0 && eq.theta < 0) {
+          eq.theta = 0;
+          eq.omega = -eq.omega * 0.25;
+        } else if (sign < 0 && eq.theta > 0) {
+          eq.theta = 0;
+          eq.omega = -eq.omega * 0.25;
+        }
+      }
+
+      // Stop rotation when object hits the bench on its side (~90 deg)
+      const maxFall = spec.type === 'cone-down' ? 1.85 : Math.PI / 2;
+      if (Math.abs(eq.theta) >= maxFall) {
+        eq.theta = sign * maxFall;
+        eq.omega = 0;
+        eq.toppled = true;
+      } else {
+        eq.toppled = absTheta > thetaC;
+      }
+    }
+
+    function renderEquilibrium() {
+      const eq = state.eq;
+      const spec = EQ_SHAPES[eq.shape];
+      const floorY = canvasHeight * 0.78;
+      drawLabGrid(floorY);
+
+      const scale = Math.min(canvasWidth, canvasHeight) * 1.45; // px per metre
+      const cx = canvasWidth * 0.5;
+      const thetaC = getEqCriticalAngle(spec);
+      const absTheta = Math.abs(eq.theta);
+
+      // Update HUD
+      const deg = (eq.theta * 180) / Math.PI;
+      const critDeg = (thetaC * 180) / Math.PI;
+      hudPrimaryMetric.innerHTML = `
+        <span>Tilt θ = <strong>${deg.toFixed(1)}°</strong></span>
+        <span>|</span>
+        <span>Critical θ<sub>c</sub> = <strong>${critDeg.toFixed(1)}°</strong></span>
+      `;
+
+      if (spec.type === 'sphere') {
+        hudStateBadge.className = 'status-badge status-neutral';
+        hudStateBadge.textContent = 'Neutral Equilibrium';
+      } else if (spec.type === 'cone-down' && absTheta < 0.01) {
+        hudStateBadge.className = 'status-badge status-unstable';
+        hudStateBadge.textContent = 'Unstable Equilibrium';
+      } else if (absTheta > thetaC) {
+        hudStateBadge.className = 'status-badge status-toppling';
+        hudStateBadge.textContent = eq.toppled ? 'Toppled!' : 'Toppling (W Outside Base)';
+      } else if (absTheta > 0.01) {
+        hudStateBadge.className = 'status-badge status-stable';
+        hudStateBadge.textContent = 'Restoring (W Inside Base)';
+      } else {
+        hudStateBadge.className = 'status-badge status-stable';
+        hudStateBadge.textContent = 'Stable Equilibrium';
+      }
+
+      // SPHERE (NEUTRAL EQUILIBRIUM) RENDERING
+      if (spec.type === 'sphere') {
+        const rPx = (spec.H / 2) * scale;
+        const sx = cx + eq.rollX;
+        const sy = floorY - rPx;
+
+        // Reference dashed CoM height track
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 260, sy);
+        ctx.lineTo(cx + 260, sy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Sphere body
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(eq.theta);
+        const grad = ctx.createRadialGradient(-rPx * 0.3, -rPx * 0.3, rPx * 0.1, 0, 0, rPx);
+        grad.addColorStop(0, '#475569');
+        grad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spokes to visualize rolling
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-rPx, 0); ctx.lineTo(rPx, 0);
+        ctx.moveTo(0, -rPx); ctx.lineTo(0, rPx);
+        ctx.stroke();
+        ctx.restore();
+
+        if (eq.showBase) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(sx, floorY, 5, 0, Math.PI * 2);
+          ctx.fill();
+          drawLabelPill('Point Contact Pivot', sx, floorY + 20, 'rgba(15,23,42,0.85)', '#38bdf8');
+        }
+        if (eq.showWeightLine) {
+          drawArrow(sx, sy, sx, sy + 125, '#fb7185', 3);
+          drawLabelPill('W = mg', sx + 42, sy + 115, 'rgba(15,23,42,0.9)', '#fb7185', '#fb7185');
+        }
+        if (eq.showNormal) {
+          drawArrow(sx, floorY, sx, floorY - 125, '#34d399', 3);
+          drawLabelPill('R (Normal)', sx - 48, floorY - 115, 'rgba(15,23,42,0.9)', '#34d399', '#34d399');
+        }
+        if (eq.showCoM) {
+          drawCoMMarker(sx, sy, 9);
+          drawLabelPill('CoM (Constant Height)', sx, sy - rPx - 20);
+        }
+        return;
+      }
+
+      // RIGID POLYGON / CONE / BLOCK PIVOTING AROUND BASE CORNER
+      const bPx = spec.b * scale;
+      const hPx = spec.H * scale;
+      const comLocalY = -spec.hCoM * scale; // upward from base is negative Y
+
+      // Determine pivot corner in world coordinates
+      const sign = eq.theta >= 0 ? 1 : -1;
+      const pivotWorldX = cx + sign * (bPx / 2);
+      const pivotWorldY = floorY;
+      // Local offset of pivot relative to base centre
+      const pivotLocalX = sign * (bPx / 2);
+
+      // Highlight Base of Support on the bench
+      if (eq.showBase && spec.b > 0.01) {
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - bPx / 2, floorY);
+        ctx.lineTo(cx + bPx / 2, floorY);
+        ctx.stroke();
+        drawLabelPill(`Base of Support (b = ${(spec.b * 100).toFixed(0)} cm)`, cx, floorY + 24, 'rgba(15,23,42,0.85)', '#38bdf8');
+        ctx.restore();
+      }
+
+      // Transform into object's tilted frame around pivot corner
+      ctx.save();
+      ctx.translate(pivotWorldX, pivotWorldY);
+      ctx.rotate(eq.theta);
+      ctx.translate(-pivotLocalX, 0);
+
+      // Draw shape geometry (origin at centre of base, y=0 is base, y=-hPx is top)
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = absTheta > thetaC ? '#fb7185' : spec.accent;
+      ctx.fillStyle = spec.fill;
+
+      if (spec.type === 'rect' || spec.type === 'rect-low' || spec.type === 'rect-high') {
+        ctx.beginPath();
+        ctx.roundRect(-bPx / 2, -hPx, bPx, hPx, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Visual ballast shading for non-uniform blocks
+        if (spec.type === 'rect-low') {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.fillRect(-bPx / 2 + 2, -hPx * 0.26, bPx - 4, hPx * 0.26 - 2);
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('HEAVY BASE', 0, -hPx * 0.1);
+        } else if (spec.type === 'rect-high') {
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+          ctx.fillRect(-bPx / 2 + 2, -hPx + 2, bPx - 4, hPx * 0.28);
+          ctx.fillStyle = '#fb7185';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('HEAVY TOP', 0, -hPx * 0.84);
+        }
+      } else if (spec.type === 'cone-up') {
+        ctx.beginPath();
+        ctx.moveTo(-bPx / 2, 0);
+        ctx.lineTo(0, -hPx);
+        ctx.lineTo(bPx / 2, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (spec.type === 'cone-down') {
+        const topW = 0.18 * scale;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-topW / 2, -hPx);
+        ctx.lineTo(topW / 2, -hPx);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Geometric dashed symmetry line inside object
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -hPx);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+
+      // Compute CoM in world space
+      const relX = -pivotLocalX;
+      const relY = comLocalY;
+      const comWorldX = pivotWorldX + relX * Math.cos(eq.theta) - relY * Math.sin(eq.theta);
+      const comWorldY = pivotWorldY + relX * Math.sin(eq.theta) + relY * Math.cos(eq.theta);
+
+      // Pivot corner indicator
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(pivotWorldX, pivotWorldY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Normal reaction R at pivot / base
+      if (eq.showNormal && !eq.toppled) {
+        const rx = absTheta > 0.005 ? pivotWorldX : cx;
+        drawArrow(rx, floorY, rx, floorY - 115, '#34d399', 2.8);
+        drawLabelPill('R', rx - 22, floorY - 105, 'rgba(15,23,42,0.9)', '#34d399', '#34d399');
+      }
+
+      // Line of action of Weight W = mg
+      if (eq.showWeightLine) {
+        const lineEndY = Math.max(floorY + 34, comWorldY + 135);
+        ctx.save();
+        ctx.strokeStyle = absTheta > thetaC ? 'rgba(251, 113, 133, 0.55)' : 'rgba(251, 191, 36, 0.5)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(comWorldX, comWorldY);
+        ctx.lineTo(comWorldX, lineEndY);
+        ctx.stroke();
+        ctx.restore();
+
+        const vecColor = absTheta > thetaC ? '#fb7185' : '#fbbf24';
+        drawArrow(comWorldX, comWorldY, comWorldX, comWorldY + 110, vecColor, 3);
+        drawLabelPill('W = mg', comWorldX + 44, comWorldY + 95, 'rgba(15,23,42,0.9)', vecColor, vecColor);
+      }
+
+      // CoM Marker
+      if (eq.showCoM) {
+        drawCoMMarker(comWorldX, comWorldY, 9);
+        drawLabelPill('CoM', comWorldX, comWorldY - 22, 'rgba(15,23,42,0.9)', '#fbbf24', '#fbbf24');
+      }
+    }
+
+    // ============================================================================
+    // MODE 2: BUS TILT TEST (INCLINED PLANE & CoM HEIGHT)
+    // ============================================================================
+    function getBusCriticalDeg() {
+      const b = state.bus.trackWidthM;
+      const h = state.bus.comHeightM;
+      return (Math.atan((b / 2) / h) * 180) / Math.PI;
+    }
+
+    function updateBusTelemetry() {
+      if (state.mode !== 'bus') return;
+      const bus = state.bus;
+      const critDeg = getBusCriticalDeg();
+      const thetaRad = (bus.rampDeg * Math.PI) / 180;
+      const W = bus.massKg * G;
+      const nUp = Math.max(0, (W * ((bus.trackWidthM / 2) * Math.cos(thetaRad) - bus.comHeightM * Math.sin(thetaRad))) / bus.trackWidthM);
+      const nDown = Math.max(0, W * Math.cos(thetaRad) - nUp);
+
+      const rampVal = document.getElementById('busRampVal');
+      const hVal = document.getElementById('busHVal');
+      const bVal = document.getElementById('busBVal');
+      const critEl = document.getElementById('busCritVal');
+      const legalEl = document.getElementById('busLegalVal');
+      const downEl = document.getElementById('busDownLoad');
+      const upEl = document.getElementById('busUpLoad');
+      const formulaEl = document.getElementById('busFormulaVal');
+      const autoBtn = document.getElementById('busAutoTiltBtn');
+
+      if (rampVal) rampVal.textContent = `${bus.rampDeg.toFixed(1)}°`;
+      if (hVal) hVal.textContent = `${bus.comHeightM.toFixed(2)} m`;
+      if (bVal) bVal.textContent = `${bus.trackWidthM.toFixed(2)} m`;
+      if (critEl) critEl.textContent = `${critDeg.toFixed(1)}°`;
+      if (legalEl) {
+        legalEl.textContent = critDeg >= 28 ? 'PASS (≥ 28°)' : 'FAIL (< 28°)';
+        legalEl.style.color = critDeg >= 28 ? '#34d399' : '#fb7185';
+      }
+      if (downEl) downEl.textContent = `${(nDown / 1000).toFixed(1)} kN`;
+      if (upEl) {
+        upEl.textContent = `${(nUp / 1000).toFixed(1)} kN`;
+        upEl.style.color = nUp > 0 ? '#38bdf8' : '#fb7185';
+      }
+      if (formulaEl) {
+        formulaEl.textContent = `tan θc = (b / 2) / h = ${(bus.trackWidthM / 2).toFixed(2)} / ${bus.comHeightM.toFixed(2)}`;
+      }
+      if (autoBtn) {
+        autoBtn.textContent = bus.autoTilting ? 'Pause Lift' : 'Auto-Tilt to Topple';
+      }
+    }
+
+    function updateBusPhysics(dt) {
+      const bus = state.bus;
+      const critDeg = getBusCriticalDeg();
+      let telemetryDirty = false;
+
+      if (bus.autoTilting && !bus.toppled) {
+        bus.rampDeg += 8.5 * dt; // Smooth hydraulic ram lift
+        if (bus.rampDeg >= 50) {
+          bus.rampDeg = 50;
+          bus.autoTilting = false;
+        }
+        const slider = document.getElementById('busRampSlider');
+        if (slider) slider.value = bus.rampDeg.toFixed(1);
+        telemetryDirty = true;
+      }
+
+      if (bus.rampDeg > critDeg) {
+        if (!bus.toppled) telemetryDirty = true;
+        bus.toppled = true;
+        bus.autoTilting = false;
+        bus.toppleAnimAngle = Math.min(Math.PI * 0.46, bus.toppleAnimAngle + 1.9 * dt);
+      } else {
+        if (bus.toppled) telemetryDirty = true;
+        bus.toppled = false;
+        bus.toppleAnimAngle = Math.max(0, bus.toppleAnimAngle - 3.5 * dt);
+      }
+
+      if (telemetryDirty) updateBusTelemetry();
+    }
+
+    function renderBusTilt() {
+      const bus = state.bus;
+      const floorY = canvasHeight * 0.84;
+      drawLabGrid(floorY);
+
+      const thetaRad = (bus.rampDeg * Math.PI) / 180;
+      const critDeg = getBusCriticalDeg();
+      const b = bus.trackWidthM;
+      const h = bus.comHeightM;
+      const busH = 4.35; // Standard UK double-decker height ~4.35 m
+
+      // Calculate wheel normal loads (N)
+      // Taking moments about downhill tyre D:
+      // N_uphill * b = W * ((b/2)*cos(theta) - h*sin(theta))
+      const W = bus.massKg * G;
+      const uphillMomentArm = (b / 2) * Math.cos(thetaRad) - h * Math.sin(thetaRad);
+      const nUphill = Math.max(0, (W * uphillMomentArm) / b);
+      const nDownhill = Math.max(0, W * Math.cos(thetaRad) - nUphill);
+
+      // Update HUD
+      hudPrimaryMetric.innerHTML = `
+        <span>Ramp θ = <strong>${bus.rampDeg.toFixed(1)}°</strong></span>
+        <span>|</span>
+        <span>Topple θ<sub>c</sub> = <strong>${critDeg.toFixed(1)}°</strong></span>
+      `;
+      if (bus.toppled) {
+        hudStateBadge.className = 'status-badge status-toppling';
+        hudStateBadge.textContent = 'Bus Toppling! (N_uphill = 0)';
+      } else if (bus.rampDeg >= critDeg - 2.5) {
+        hudStateBadge.className = 'status-badge status-unstable';
+        hudStateBadge.textContent = 'Near Critical Limit!';
+      } else {
+        hudStateBadge.className = 'status-badge status-stable';
+        hudStateBadge.textContent = 'Safe / Stable on Rig';
+      }
+
+      // Scale & Ramp Hinge Coordinates
+      const ppm = Math.min(canvasWidth * 0.11, canvasHeight * 0.115); // pixels per metre
+      const hingeX = canvasWidth * 0.32;
+      const hingeY = floorY - 12;
+      const rampLenPx = 4.4 * ppm;
+
+      // Hydraulic ram support under uphill end of ramp
+      const rampEndX = hingeX + rampLenPx * Math.cos(thetaRad);
+      const rampEndY = hingeY - rampLenPx * Math.sin(thetaRad);
+
+      ctx.save();
+      // Hydraulic cylinder piston
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(rampEndX - 18, floorY);
+      ctx.lineTo(rampEndX - 18, rampEndY + 8);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(rampEndX - 18, rampEndY + 8);
+      ctx.lineTo(rampEndX - 18, (floorY + rampEndY) / 2);
+      ctx.stroke();
+
+      // Ramp platform deck
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hingeX, hingeY);
+      ctx.lineTo(rampEndX, rampEndY);
+      ctx.stroke();
+
+      // Ground reference line & ramp angle arc
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(hingeX, hingeY);
+      ctx.lineTo(hingeX + 160, hingeY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (bus.rampDeg > 1) {
+        drawAngleArc(hingeX, hingeY, 68, -thetaRad, 0, '#38bdf8', `θ = ${bus.rampDeg.toFixed(1)}°`);
+      }
+      ctx.restore();
+
+      // Bus Position along the tilted ramp (distance s along ramp from hinge)
+      const sDownhill = 0.85 * ppm;
+
+      // Downhill tyre contact point in world space (Pivot P)
+      const pivotX = hingeX + sDownhill * Math.cos(thetaRad);
+      const pivotY = hingeY - sDownhill * Math.sin(thetaRad) - 4;
+
+      // Total tilt of bus body = -thetaRad (ramp) - toppleAnimAngle (tipping left/downhill)
+      const totalBodyAngle = -thetaRad - bus.toppleAnimAngle;
+
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(totalBodyAngle);
+
+      // Inside rotated frame: origin (0,0) is Downhill Tyre contact!
+      // Uphill tyre is at x = +b * ppm, y = 0
+      const bPx = b * ppm;
+      const hPx = h * ppm;
+      const busHPx = busH * ppm;
+      const overhang = 0.22 * ppm;
+      const bodyLeft = -overhang;
+      const bodyW = bPx + overhang * 2;
+      const wheelR = 0.45 * ppm;
+
+      // Tyres
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      // Downhill tyre
+      ctx.beginPath();
+      ctx.roundRect(-0.14 * ppm, -wheelR * 1.6, 0.28 * ppm, wheelR * 1.6, 4);
+      ctx.fill(); ctx.stroke();
+      // Uphill tyre
+      ctx.beginPath();
+      ctx.roundRect(bPx - 0.14 * ppm, -wheelR * 1.6, 0.28 * ppm, wheelR * 1.6, 4);
+      ctx.fill(); ctx.stroke();
+
+      // Double-Decker Bus Chassis (Rear/Front cross-section view)
+      const bodyBottom = -wheelR * 1.2;
+      const bodyTop = -busHPx;
+      const bodyHeight = bodyBottom - bodyTop;
+
+      const bodyGrad = ctx.createLinearGradient(0, bodyTop, 0, bodyBottom);
+      bodyGrad.addColorStop(0, '#dc2626');
+      bodyGrad.addColorStop(1, '#991b1b');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(bodyLeft, bodyTop, bodyW, bodyHeight, [14, 14, 4, 4]);
+      ctx.fill();
+      ctx.stroke();
+
+      // Upper & Lower Deck Windows
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      const winMargin = 0.16 * ppm;
+      const winW = bodyW - winMargin * 2;
+      const upperWinY = bodyTop + 0.28 * ppm;
+      const winH = 0.95 * ppm;
+      const lowerWinY = upperWinY + winH + 0.42 * ppm;
+
+      ctx.beginPath();
+      ctx.roundRect(bodyLeft + winMargin, upperWinY, winW, winH, 6);
+      ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(bodyLeft + winMargin, lowerWinY, winW, winH, 6);
+      ctx.fill(); ctx.stroke();
+
+      // Passenger silhouettes based on preset
+      if (bus.preset === 'upper-full' || bus.preset === 'lower-full') {
+        const py = bus.preset === 'upper-full' ? upperWinY + winH * 0.65 : lowerWinY + winH * 0.65;
+        ctx.fillStyle = '#fbbf24';
+        for (let i = 1; i <= 4; i++) {
+          const px = bodyLeft + winMargin + (winW * i) / 5;
+          ctx.beginPath();
+          ctx.arc(px, py - 8, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(px, py + 7, 9, Math.PI, 0);
+          ctx.fill();
+        }
+      }
+
+      // Geometric Right-Angled Triangle inside Bus (b/2 vs h)
+      const comLocalX = bPx / 2;
+      const comLocalY = -hPx;
+
+      if (bus.showTriangle) {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);                 // Downhill pivot P
+        ctx.lineTo(comLocalX, 0);         // Midpoint of track width b/2
+        ctx.lineTo(comLocalX, comLocalY); // CoM at height h
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Right-angle square at (comLocalX, 0)
+        const sq = 10;
+        ctx.strokeRect(comLocalX - sq, -sq, sq, sq);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // World coordinates of CoM and Uphill Tyre
+      const comWorldX = pivotX + (bPx / 2) * Math.cos(totalBodyAngle) - (-hPx) * Math.sin(totalBodyAngle);
+      const comWorldY = pivotY + (bPx / 2) * Math.sin(totalBodyAngle) + (-hPx) * Math.cos(totalBodyAngle);
+
+      const uphillWorldX = pivotX + bPx * Math.cos(totalBodyAngle);
+      const uphillWorldY = pivotY + bPx * Math.sin(totalBodyAngle);
+
+      // Vertical Line of Action of Weight W = mg
+      if (bus.showForces) {
+        const plumbBottom = Math.max(floorY + 12, comWorldY + 165);
+        ctx.save();
+        ctx.strokeStyle = bus.toppled ? 'rgba(251, 113, 133, 0.75)' : 'rgba(251, 191, 36, 0.65)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(comWorldX, comWorldY);
+        ctx.lineTo(comWorldX, plumbBottom);
+        ctx.stroke();
+        ctx.restore();
+
+        const wCol = bus.toppled ? '#fb7185' : '#fbbf24';
+        drawArrow(comWorldX, comWorldY, comWorldX, comWorldY + 120, wCol, 3.2);
+        drawLabelPill(`W = ${(W / 1000).toFixed(1)} kN`, comWorldX - 58, comWorldY + 105, 'rgba(15,23,42,0.92)', wCol, wCol);
+
+        // Normal reaction vectors perpendicular to ramp
+        const nx = -Math.sin(thetaRad);
+        const ny = -Math.cos(thetaRad);
+        const maxArrowLen = 105;
+
+        const dLen = (nDownhill / W) * maxArrowLen;
+        if (dLen > 3) {
+          drawArrow(pivotX, pivotY, pivotX + nx * dLen, pivotY + ny * dLen, '#34d399', 3);
+          drawLabelPill(`N_down = ${(nDownhill / 1000).toFixed(1)} kN`, pivotX - 68, pivotY - 45, 'rgba(15,23,42,0.9)', '#34d399', '#34d399');
+        }
+
+        const uLen = (nUphill / W) * maxArrowLen;
+        if (uLen > 3 && !bus.toppled) {
+          drawArrow(uphillWorldX, uphillWorldY, uphillWorldX + nx * uLen, uphillWorldY + ny * uLen, '#38bdf8', 3);
+          drawLabelPill(`N_up = ${(nUphill / 1000).toFixed(1)} kN`, uphillWorldX + 66, uphillWorldY - 45, 'rgba(15,23,42,0.9)', '#38bdf8', '#38bdf8');
+        }
+      }
+
+      // Pivot marker & CoM marker
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawCoMMarker(comWorldX, comWorldY, 9);
+      drawLabelPill(`CoM (h = ${h.toFixed(2)} m)`, comWorldX + 68, comWorldY - 14, 'rgba(15,23,42,0.9)', '#fbbf24', '#fbbf24');
+    }
+
+    // ============================================================================
+    // MODE 3: PRACTICAL INVESTIGATION (TOPPLING A WOODEN BLOCK)
+    // ============================================================================
+    function getPracticalMetrics() {
+      const p = state.prac;
+      const totalHangingMassG = (p.includeHanger ? p.hangerMassG : 0) + p.slottedMassesCount * 20;
+      const pullForceN = (totalHangingMassG / 1000) * G;
+
+      const blockWeightN = (p.trueBlockMassG / 1000) * G;
+      const halfWidthM = (p.blockWidthCm / 2) / 100;     // 0.04 m
+      const stringHeightM = p.stringHeightCm / 100;
+
+      // Moments about bottom-right pivot corner P:
+      // Clockwise (Toppling) Moment = F * h
+      const cwMoment = pullForceN * stringHeightM;
+      // Anticlockwise (Restoring) Moment = W * (b/2)
+      const acwMoment = blockWeightN * halfWidthM;
+
+      // Maximum static friction before sliding if un-taped: F_max = mu * W
+      const maxFrictionN = p.muBench * blockWeightN;
+
+      return {
+        totalHangingMassG,
+        pullForceN,
+        blockWeightN,
+        halfWidthM,
+        stringHeightM,
+        cwMoment,
+        acwMoment,
+        maxFrictionN
+      };
+    }
+
+    function updatePracticalTelemetry() {
+      if (state.mode !== 'practical') return;
+      const p = state.prac;
+      const m = getPracticalMetrics();
+      const hVal = document.getElementById('pracHVal');
+      const cwEl = document.getElementById('pracCwVal');
+      const acwEl = document.getElementById('pracAcwVal');
+      if (hVal) hVal.textContent = `${p.stringHeightCm.toFixed(1)} cm`;
+      if (cwEl) cwEl.textContent = `${m.cwMoment.toFixed(3)} N·m`;
+      if (acwEl) acwEl.textContent = p.mysteryMode ? 'Hidden' : `${m.acwMoment.toFixed(3)} N·m`;
+    }
+
+    function updatePracticalPhysics(dt) {
+      const p = state.prac;
+      const m = getPracticalMetrics();
+
+      // Determine whether the block slides or topples
+      if (!p.preventSliding && m.pullForceN > m.maxFrictionN && m.cwMoment <= m.acwMoment) {
+        p.status = 'sliding';
+        p.slideOffsetCm = Math.min(14, p.slideOffsetCm + 18 * dt);
+        p.blockAngle = 0;
+        p.blockOmega = 0;
+        return;
+      }
+
+      if (m.cwMoment > m.acwMoment) {
+        p.status = 'toppling';
+        // Angular acceleration proportional to net clockwise torque
+        const netTorque = m.cwMoment - m.acwMoment;
+        p.blockOmega += (netTorque * 42 + 1.8) * dt;
+        p.blockAngle = Math.min(Math.PI / 2, p.blockAngle + p.blockOmega * dt);
+      } else {
+        p.status = 'resting';
+        if (p.blockAngle > 0) {
+          p.blockOmega -= 18 * dt;
+          p.blockAngle = Math.max(0, p.blockAngle + p.blockOmega * dt);
+          if (p.blockAngle === 0) p.blockOmega = 0;
+        }
+        if (p.preventSliding) {
+          p.slideOffsetCm = 0;
+        }
+      }
+    }
+
+    function renderPracticalLab() {
+      const p = state.prac;
+      const m = getPracticalMetrics();
+      const benchY = canvasHeight * 0.68;
+      drawLabGrid(benchY);
+
+      // Update HUD
+      hudPrimaryMetric.innerHTML = `
+        <span>CW Moment (F·h) = <strong>${m.cwMoment.toFixed(3)} N·m</strong></span>
+        <span>|</span>
+        <span>ACW Moment (W·b/2) = <strong>${p.mysteryMode ? '??? N·m' : m.acwMoment.toFixed(3) + ' N·m'}</strong></span>
+      `;
+
+      if (p.status === 'toppling') {
+        hudStateBadge.className = 'status-badge status-toppling';
+        hudStateBadge.textContent = 'Toppling! (F·h > W·b/2)';
+      } else if (p.status === 'sliding') {
+        hudStateBadge.className = 'status-badge status-unstable';
+        hudStateBadge.textContent = 'Sliding! (F > μR, h too low)';
+      } else if (m.cwMoment > m.acwMoment * 0.88) {
+        hudStateBadge.className = 'status-badge status-unstable';
+        hudStateBadge.textContent = 'On Verge of Toppling';
+      } else {
+        hudStateBadge.className = 'status-badge status-stable';
+        hudStateBadge.textContent = 'Equilibrium (Resting)';
+      }
+
+      // Geometry scaling (px per cm)
+      const pxPerCm = Math.min(canvasWidth * 0.022, canvasHeight * 0.024);
+      const blockW = p.blockWidthCm * pxPerCm;
+      const blockH = p.blockHeightCm * pxPerCm;
+
+      const pulleyX = canvasWidth * 0.72;
+      const basePivotX = canvasWidth * 0.34 + p.slideOffsetCm * pxPerCm;
+      const pivotY = benchY;
+
+      // Draw Bench Edge & Pulley Clamp Assembly on Right
+      ctx.save();
+      // Cutaway bench drop-off on the right so hanging masses hang freely
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(pulleyX + 16, benchY - 2, canvasWidth - pulleyX, canvasHeight - benchY + 4);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(pulleyX + 16, benchY);
+      ctx.lineTo(pulleyX + 16, canvasHeight);
+      ctx.stroke();
+
+      // Pulley vertical mast adjustable to string height h so string remains horizontal
+      const stringY = benchY - p.stringHeightCm * pxPerCm;
+      const pulleyR = 16;
+      const pulleyCenterY = stringY + pulleyR;
+
+      // Clamp bracket on bench edge
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.fillRect(pulleyX - 6, benchY - 14, 28, 28);
+      ctx.strokeRect(pulleyX - 6, benchY - 14, 28, 28);
+
+      // Vertical pulley post
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(pulleyX + 4, pulleyCenterY - 6, 8, benchY - pulleyCenterY + 6);
+
+      // Pulley wheel
+      ctx.beginPath();
+      ctx.arc(pulleyX + 8, pulleyCenterY, pulleyR, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(pulleyX + 8, pulleyCenterY, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+      ctx.restore();
+
+      // Sticky Tape / Stop at Pivot Corner P (Option B)
+      if (p.preventSliding) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(basePivotX, benchY - 8, 18, 8, 2);
+        ctx.fill();
+        ctx.stroke();
+        drawLabelPill('Tape Stop (Pivot P)', basePivotX + 10, benchY + 22, 'rgba(15,23,42,0.88)', '#38bdf8');
+        ctx.restore();
+      }
+
+      // Draw Tilting Wooden Block around Bottom-Right Pivot P (basePivotX, pivotY)
+      ctx.save();
+      ctx.translate(basePivotX, pivotY);
+      ctx.rotate(p.blockAngle);
+
+      // Wood grain gradient
+      const woodGrad = ctx.createLinearGradient(-blockW, -blockH, 0, 0);
+      woodGrad.addColorStop(0, '#92400e');
+      woodGrad.addColorStop(0.5, '#b45309');
+      woodGrad.addColorStop(1, '#78350f');
+
+      ctx.fillStyle = woodGrad;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-blockW, -blockH, blockW, blockH, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ruler graduation ticks along the front face of the wooden block (0 to 20 cm)
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.55)';
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.75)';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'left';
+      for (let cm = 2; cm < p.blockHeightCm; cm += 2) {
+        const ty = -cm * pxPerCm;
+        ctx.beginPath();
+        ctx.moveTo(-blockW, ty);
+        ctx.lineTo(-blockW + (cm % 4 === 0 ? 10 : 6), ty);
+        ctx.stroke();
+        if (cm % 4 === 0) {
+          ctx.fillText(`${cm}`, -blockW + 13, ty + 3);
+        }
+      }
+
+      // Side eye-hook at height h on right face (x = 0, y = -h * pxPerCm)
+      const hookLocalY = -p.stringHeightCm * pxPerCm;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(4, hookLocalY, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // World coordinates of Hook and CoM
+      const hookLocalX = 6;
+      const hookWorldX = basePivotX + hookLocalX * Math.cos(p.blockAngle) - hookLocalY * Math.sin(p.blockAngle);
+      const hookWorldY = pivotY + hookLocalX * Math.sin(p.blockAngle) + hookLocalY * Math.cos(p.blockAngle);
+
+      const comLocalX = -blockW / 2;
+      const comLocalY = -blockH / 2;
+      const comWorldX = basePivotX + comLocalX * Math.cos(p.blockAngle) - comLocalY * Math.sin(p.blockAngle);
+      const comWorldY = pivotY + comLocalX * Math.sin(p.blockAngle) + comLocalY * Math.cos(p.blockAngle);
+
+      // Draw String from Hook -> Over Pulley -> Down to Mass Hanger
+      const pulleyTopX = pulleyX + 8;
+      const pulleyTopY = pulleyCenterY - pulleyR;
+      const pulleyRightX = pulleyX + 8 + pulleyR;
+      const hangerTopY = Math.min(canvasHeight - 60, pulleyCenterY + 75 + p.blockAngle * 45);
+
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hookWorldX, hookWorldY);
+      ctx.lineTo(pulleyTopX, pulleyTopY);
+      ctx.arc(pulleyX + 8, pulleyCenterY, pulleyR, -Math.PI / 2, 0);
+      ctx.lineTo(pulleyRightX, hangerTopY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Mass Hanger & Slotted 20g Discs
+      ctx.save();
+      const hangerW = 28;
+      // Hanger rod
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(pulleyRightX, hangerTopY);
+      ctx.lineTo(pulleyRightX, hangerTopY + 18);
+      ctx.moveTo(pulleyRightX - hangerW / 2, hangerTopY + 18);
+      ctx.lineTo(pulleyRightX + hangerW / 2, hangerTopY + 18);
+      ctx.stroke();
+
+      // Slotted masses stacked
+      const slotCount = p.slottedMassesCount;
+      for (let i = 0; i < slotCount; i++) {
+        const sy = hangerTopY + 13 - i * 4.5;
+        ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#0284c7';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1;
+        ctx.fillRect(pulleyRightX - 12, sy, 24, 4);
+        ctx.strokeRect(pulleyRightX - 12, sy, 24, 4);
+      }
+
+      drawLabelPill(
+        `m = ${m.totalHangingMassG} g (F = ${m.pullForceN.toFixed(2)} N)`,
+        pulleyRightX,
+        hangerTopY + 42,
+        'rgba(15,23,42,0.92)',
+        '#38bdf8',
+        '#38bdf8'
+      );
+      ctx.restore();
+
+      // Force Vectors & Lever Arm Annotations
+      // 1. Horizontal Tension F = mg
+      if (m.pullForceN > 0) {
+        const fLen = Math.min(110, 35 + m.pullForceN * 26);
+        drawArrow(hookWorldX, hookWorldY, hookWorldX + fLen, hookWorldY, '#38bdf8', 3);
+        drawLabelPill(`F = ${m.pullForceN.toFixed(2)} N`, hookWorldX + fLen / 2, hookWorldY - 18, 'rgba(15,23,42,0.9)', '#38bdf8', '#38bdf8');
+      }
+
+      // 2. Vertical Weight W of wooden block
+      drawArrow(comWorldX, comWorldY, comWorldX, comWorldY + 95, '#fbbf24', 3);
+      drawLabelPill(
+        p.mysteryMode ? 'W = ? N' : `W = ${m.blockWeightN.toFixed(2)} N`,
+        comWorldX - 46,
+        comWorldY + 82,
+        'rgba(15,23,42,0.9)',
+        '#fbbf24',
+        '#fbbf24'
+      );
+
+      // 3. Lever arm dimensions (h and b/2) when block is upright
+      if (p.blockAngle < 0.05) {
+        // Height h dimension line on left of block
+        const dimX = basePivotX - blockW - 24;
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(dimX, pivotY);
+        ctx.lineTo(dimX, hookWorldY);
+        ctx.moveTo(dimX - 5, pivotY); ctx.lineTo(dimX + 5, pivotY);
+        ctx.moveTo(dimX - 5, hookWorldY); ctx.lineTo(dimX + 5, hookWorldY);
+        ctx.stroke();
+        drawLabelPill(`h = ${p.stringHeightCm.toFixed(1)} cm`, dimX - 48, (pivotY + hookWorldY) / 2, 'rgba(15,23,42,0.88)', '#38bdf8');
+
+        // Half-width b/2 = 4.0 cm from CoM line to Pivot P
+        ctx.strokeStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(comWorldX, pivotY + 38);
+        ctx.lineTo(basePivotX, pivotY + 38);
+        ctx.moveTo(comWorldX, pivotY + 33); ctx.lineTo(comWorldX, pivotY + 43);
+        ctx.moveTo(basePivotX, pivotY + 33); ctx.lineTo(basePivotX, pivotY + 43);
+        ctx.stroke();
+        drawLabelPill(`b/2 = 4.0 cm`, (comWorldX + basePivotX) / 2, pivotY + 56, 'rgba(15,23,42,0.88)', '#fbbf24');
+        ctx.restore();
+      }
+
+      // CoM and Pivot P markers
+      drawCoMMarker(comWorldX, comWorldY, 8);
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(basePivotX, pivotY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      drawLabelPill('P', basePivotX + 14, pivotY - 12, 'rgba(15,23,42,0.9)', '#fb7185', '#fb7185');
+    }
+
+    // ============================================================================
+    // MODE 4: MATHEMATICAL PROOF & VECTOR SANDBOX
+    // ============================================================================
+    function updateProofTelemetry() {
+      if (state.mode !== 'proof') return;
+      const pr = state.proof;
+      const critDeg = (Math.atan((pr.bCm / 2) / pr.hCm) * 180) / Math.PI;
+      const bVal = document.getElementById('proofBVal');
+      const hVal = document.getElementById('proofHVal');
+      const thetaVal = document.getElementById('proofThetaVal');
+      const snapBtn = document.getElementById('snapCritBtn');
+      const step4El = document.getElementById('proofStep4Result');
+
+      if (bVal) bVal.textContent = `${pr.bCm.toFixed(1)} cm`;
+      if (hVal) hVal.textContent = `${pr.hCm.toFixed(1)} cm`;
+      if (thetaVal) thetaVal.textContent = `${pr.thetaDeg.toFixed(1)}°`;
+      if (snapBtn) snapBtn.textContent = `Snap to Critical Angle (θc = ${critDeg.toFixed(1)}°)`;
+      if (step4El) step4El.textContent = `${critDeg.toFixed(1)}°`;
+    }
+
+    function renderMathematicalProof() {
+      const pr = state.proof;
+      const floorY = canvasHeight * 0.78;
+      drawLabGrid(floorY);
+
+      const b = pr.bCm;
+      const h = pr.hCm;
+      const critDeg = (Math.atan((b / 2) / h) * 180) / Math.PI;
+
+      if (pr.proofType === 'tilting') {
+        hudPrimaryMetric.innerHTML = `
+          <span>b/2 = <strong>${(b / 2).toFixed(1)} cm</strong>, h = <strong>${h.toFixed(1)} cm</strong></span>
+          <span>|</span>
+          <span>tan θ<sub>c</sub> = (b/2)/h = <strong>${((b / 2) / h).toFixed(3)}</strong> (θ<sub>c</sub> = <strong>${critDeg.toFixed(1)}°</strong>)</span>
+        `;
+        const isCrit = Math.abs(pr.thetaDeg - critDeg) < 0.6;
+        hudStateBadge.className = isCrit ? 'status-badge status-unstable' : (pr.thetaDeg > critDeg ? 'status-badge status-toppling' : 'status-badge status-stable');
+        hudStateBadge.textContent = isCrit ? 'Critical Condition: tan θc = b / 2h' : (pr.thetaDeg > critDeg ? 'W Outside Base (Toppling)' : 'W Inside Base (Restoring)');
+
+        const pxPerCm = Math.min(canvasWidth * 0.024, canvasHeight * 0.024);
+        const bPx = b * pxPerCm;
+        const hPx = h * pxPerCm;
+        const totalHPx = Math.max(hPx * 1.45, hPx + 35);
+
+        const pivotX = canvasWidth * 0.52;
+        const pivotY = floorY;
+        const thetaRad = (pr.thetaDeg * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(thetaRad);
+
+        // Block outline (pivot at (0,0), base goes left to -bPx)
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-bPx, -totalHPx, bPx, totalHPx, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Highlight Right-Angled Triangle: Pivot P (0,0), Base Midpoint M (-bPx/2, 0), CoM G (-bPx/2, -hPx)
+        if (pr.showRightTriangle) {
+          ctx.fillStyle = pr.activeStep >= 2 ? 'rgba(251, 191, 36, 0.2)' : 'rgba(56, 189, 248, 0.14)';
+          ctx.strokeStyle = pr.activeStep >= 2 ? '#fbbf24' : '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-bPx / 2, 0);
+          ctx.lineTo(-bPx / 2, -hPx);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Right angle marker at M (-bPx/2, 0)
+          const sq = 11;
+          ctx.strokeRect(-bPx / 2, -sq, sq, sq);
+        }
+
+        if (pr.showDimensions) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`b/2 = ${(b / 2).toFixed(1)} cm`, -bPx / 4, 18);
+
+          ctx.save();
+          ctx.translate(-bPx / 2 - 16, -hPx / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(`h = ${h.toFixed(1)} cm`, 0, 0);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // CoM in world coords
+        const comWorldX = pivotX + (-bPx / 2) * Math.cos(thetaRad) - (-hPx) * Math.sin(thetaRad);
+        const comWorldY = pivotY + (-bPx / 2) * Math.sin(thetaRad) + (-hPx) * Math.cos(thetaRad);
+
+        // Vertical plumb line of Weight W
+        ctx.save();
+        ctx.strokeStyle = '#fb7185';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(comWorldX, comWorldY);
+        ctx.lineTo(comWorldX, floorY + 35);
+        ctx.stroke();
+        ctx.restore();
+
+        drawArrow(comWorldX, comWorldY, comWorldX, comWorldY + 115, '#fb7185', 3);
+        drawLabelPill('Line of Action of W', comWorldX - 65, comWorldY + 100, 'rgba(15,23,42,0.9)', '#fb7185', '#fb7185');
+
+        // Tilt angle theta arc at pivot P
+        if (pr.thetaDeg > 1) {
+          drawAngleArc(pivotX, pivotY, 64, Math.PI, Math.PI + thetaRad, '#38bdf8', `θ = ${pr.thetaDeg.toFixed(1)}°`);
+        }
+
+        // Angle theta at CoM G between vertical plumb line and CoM-to-Midpoint line
+        if (pr.thetaDeg > 2 && pr.showRightTriangle) {
+          drawAngleArc(comWorldX, comWorldY, 44, Math.PI / 2, Math.PI / 2 + thetaRad, '#fbbf24', 'θ');
+        }
+
+        drawCoMMarker(comWorldX, comWorldY, 9);
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        drawLabelPill('Pivot P', pivotX + 34, pivotY + 16, 'rgba(15,23,42,0.9)', '#fbbf24');
+      } else {
+        // MOMENTS BALANCE PROOF DIAGRAM (F * h = W * b/2)
+        const W = 5.0; // Reference 5.0 N block
+        const F_crit = (W * (b / 2)) / h;
+
+        hudPrimaryMetric.innerHTML = `
+          <span>Required Pull F<sub>crit</sub> = W·b / (2h) = <strong>${F_crit.toFixed(2)} N</strong></span>
+          <span>|</span>
+          <span>At W = 5.00 N</span>
+        `;
+        hudStateBadge.className = 'status-badge status-neutral';
+        hudStateBadge.textContent = 'Principle of Moments Proof';
+
+        const pxPerCm = Math.min(canvasWidth * 0.023, canvasHeight * 0.023);
+        const bPx = b * pxPerCm;
+        const hPx = h * pxPerCm;
+        const blockHPx = Math.max(hPx + 30, 18 * pxPerCm);
+
+        const pivotX = canvasWidth * 0.52;
+        const pivotY = floorY;
+
+        // Block
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(pivotX - bPx, pivotY - blockHPx, bPx, blockHPx, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lines of action dashed extensions
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(pivotX - bPx - 40, pivotY - hPx);
+        ctx.lineTo(pivotX + 140, pivotY - hPx);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(pivotX - bPx / 2, pivotY - blockHPx / 2);
+        ctx.lineTo(pivotX - bPx / 2, pivotY + 55);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Perpendicular distance h bracket
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pivotX + 22, pivotY);
+        ctx.lineTo(pivotX + 22, pivotY - hPx);
+        ctx.stroke();
+        drawLabelPill(`d⊥ = h = ${h.toFixed(1)} cm`, pivotX + 82, pivotY - hPx / 2, 'rgba(15,23,42,0.9)', '#38bdf8');
+
+        // Perpendicular distance b/2 bracket
+        ctx.strokeStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(pivotX - bPx / 2, pivotY + 26);
+        ctx.lineTo(pivotX, pivotY + 26);
+        ctx.stroke();
+        drawLabelPill(`d⊥ = b/2 = ${(b / 2).toFixed(1)} cm`, pivotX - bPx / 4, pivotY + 46, 'rgba(15,23,42,0.9)', '#fbbf24');
+
+        // Force vectors
+        drawArrow(pivotX, pivotY - hPx, pivotX + 115, pivotY - hPx, '#38bdf8', 3.2);
+        drawLabelPill(`F = ${F_crit.toFixed(2)} N (CW)`, pivotX + 75, pivotY - hPx - 20, 'rgba(15,23,42,0.92)', '#38bdf8', '#38bdf8');
+
+        drawArrow(pivotX - bPx / 2, pivotY - blockHPx / 2, pivotX - bPx / 2, pivotY - blockHPx / 2 + 105, '#fbbf24', 3.2);
+        drawLabelPill(`W = 5.00 N (ACW)`, pivotX - bPx / 2 - 64, pivotY - blockHPx / 2 + 85, 'rgba(15,23,42,0.92)', '#fbbf24', '#fbbf24');
+
+        drawCoMMarker(pivotX - bPx / 2, pivotY - blockHPx / 2, 9);
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        drawLabelPill('Pivot P', pivotX + 26, pivotY + 14, 'rgba(15,23,42,0.9)', '#fb7185');
+        ctx.restore();
+      }
+    }
+
+    // ============================================================================
+    // CANVAS MOUSE & TOUCH INTERACTION (DRAG TO TILT IN MODE 1 & MODE 4)
+    // ============================================================================
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const pos = getPointerPos(e);
+      state.isDragging = true;
+      state.dragStartX = pos.x;
+
+      if (state.mode === 'equilibrium') {
+        state.dragStartAngle = state.eq.shape === 'sphere' ? state.eq.rollX : state.eq.theta;
+        state.eq.omega = 0;
+        state.eq.rollV = 0;
+      } else if (state.mode === 'proof' && state.proof.proofType === 'tilting') {
+        state.dragStartAngle = state.proof.thetaDeg;
+      }
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.isDragging) return;
+      const pos = getPointerPos(e);
+      const dx = pos.x - state.dragStartX;
+
+      if (state.mode === 'equilibrium') {
+        if (state.eq.shape === 'sphere') {
+          state.eq.rollX = Math.max(-240, Math.min(240, state.dragStartAngle + dx));
+          state.eq.rollV = dx * 0.5;
+        } else {
+          const newTheta = state.dragStartAngle + dx * 0.0065;
+          state.eq.theta = Math.max(-1.45, Math.min(1.45, newTheta));
+          state.eq.toppled = false;
+        }
+      } else if (state.mode === 'proof' && state.proof.proofType === 'tilting') {
+        const newDeg = Math.max(0, Math.min(55, state.dragStartAngle + dx * 0.25));
+        state.proof.thetaDeg = newDeg;
+        const sl = document.getElementById('proofThetaSlider');
+        const vl = document.getElementById('proofThetaVal');
+        if (sl) sl.value = newDeg.toFixed(1);
+        if (vl) vl.textContent = `${newDeg.toFixed(1)}°`;
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      state.isDragging = false;
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      state.isDragging = false;
+    });
+
+    // ============================================================================
+    // SIDEBAR UI BUILDERS FOR EACH OF THE 4 LESSON MODES
+    // ============================================================================
+    function renderSidebar() {
+      if (state.mode === 'equilibrium') {
+        stageHint.textContent = '💡 Drag the object left or right on the bench to tilt it, then release to observe restoring vs. toppling torque.';
+        const spec = EQ_SHAPES[state.eq.shape];
+        const critDeg = (getEqCriticalAngle(spec) * 180) / Math.PI;
+
+        sidebar.innerHTML = `
+          <div class="card">
+            <div class="card-header"><span>1. Object &amp; Mass Distribution</span></div>
+            <div class="btn-grid">
+              ${Object.entries(EQ_SHAPES).map(([key, obj]) => `
+                <button class="btn ${state.eq.shape === key ? 'active' : ''}" data-eq-shape="${key}">
+                  ${obj.name}
+                </button>
+              `).join('')}
+            </div>
+            <div class="eq-box">
+              <strong>${spec.name}:</strong> ${spec.desc}
+              <div class="eq-formula">θc = arctan(b / 2h) = ${critDeg.toFixed(1)}°</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Quick Actions &amp; Perturbations</span></div>
+            <div class="btn-grid-3">
+              <button class="btn" id="eqNudgeSmall">Nudge (+12°)</button>
+              <button class="btn btn-amber" id="eqNudgeCrit">Push to Limit</button>
+              <button class="btn btn-primary" id="eqResetBtn">Reset Upright</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Vector &amp; Geometry Overlays</span></div>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <span><span class="legend-dot" style="background:#fbbf24"></span>Centre of Mass (CoM)</span>
+                <input type="checkbox" id="chkEqCoM" ${state.eq.showCoM ? 'checked' : ''}>
+              </label>
+              <label class="toggle-item">
+                <span><span class="legend-dot" style="background:#fb7185"></span>Line of Action of Weight (W)</span>
+                <input type="checkbox" id="chkEqWeight" ${state.eq.showWeightLine ? 'checked' : ''}>
+              </label>
+              <label class="toggle-item">
+                <span><span class="legend-dot" style="background:#34d399"></span>Normal Contact Force (R)</span>
+                <input type="checkbox" id="chkEqNormal" ${state.eq.showNormal ? 'checked' : ''}>
+              </label>
+              <label class="toggle-item">
+                <span><span class="legend-dot" style="background:#38bdf8"></span>Base of Support</span>
+                <input type="checkbox" id="chkEqBase" ${state.eq.showBase ? 'checked' : ''}>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>A-Level Key Definitions</span></div>
+            <div class="eq-box">
+              <strong>Toppling Condition:</strong> An object topples when the vertical line of action of its weight <em>W = mg</em> falls <strong>outside its base of support</strong>, causing the moment of <em>W</em> about the pivot edge to act in the same rotational sense as the tilt.
+            </div>
+          </div>
+        `;
+
+        // Bind Mode 1 events
+        sidebar.querySelectorAll('[data-eq-shape]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.eq.shape = btn.dataset.eqShape;
+            state.eq.theta = 0;
+            state.eq.omega = 0;
+            state.eq.rollX = 0;
+            state.eq.rollV = 0;
+            state.eq.toppled = false;
+            renderSidebar();
+          });
+        });
+
+        document.getElementById('eqNudgeSmall').addEventListener('click', () => {
+          if (state.eq.shape === 'sphere') { state.eq.rollV = 140; return; }
+          state.eq.theta = (12 * Math.PI) / 180;
+          state.eq.omega = 0;
+          state.eq.toppled = false;
+        });
+
+        document.getElementById('eqNudgeCrit').addEventListener('click', () => {
+          if (state.eq.shape === 'sphere') { state.eq.rollV = -160; return; }
+          const tc = getEqCriticalAngle(EQ_SHAPES[state.eq.shape]);
+          state.eq.theta = tc > 0 ? tc + 0.04 : 0.15;
+          state.eq.omega = 0;
+        });
+
+        document.getElementById('eqResetBtn').addEventListener('click', () => {
+          state.eq.theta = 0;
+          state.eq.omega = 0;
+          state.eq.rollX = 0;
+          state.eq.rollV = 0;
+          state.eq.toppled = false;
+        });
+
+        document.getElementById('chkEqCoM').addEventListener('change', (e) => state.eq.showCoM = e.target.checked);
+        document.getElementById('chkEqWeight').addEventListener('change', (e) => state.eq.showWeightLine = e.target.checked);
+        document.getElementById('chkEqNormal').addEventListener('change', (e) => state.eq.showNormal = e.target.checked);
+        document.getElementById('chkEqBase').addEventListener('change', (e) => state.eq.showBase = e.target.checked);
+      }
+
+      else if (state.mode === 'bus') {
+        stageHint.textContent = '💡 Adjust the hydraulic tilt rig angle θ or switch passenger loading presets to test bus stability.';
+        const bus = state.bus;
+        const critDeg = getBusCriticalDeg();
+        const thetaRad = (bus.rampDeg * Math.PI) / 180;
+        const W = bus.massKg * G;
+        const nUp = Math.max(0, (W * ((bus.trackWidthM / 2) * Math.cos(thetaRad) - bus.comHeightM * Math.sin(thetaRad))) / bus.trackWidthM);
+        const nDown = Math.max(0, W * Math.cos(thetaRad) - nUp);
+
+        sidebar.innerHTML = `
+          <div class="card">
+            <div class="card-header"><span>2. Hydraulic Tilt Rig Controls</span></div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>Ramp Inclination Angle (θ)</span>
+                <span class="val-readout" id="busRampVal">${bus.rampDeg.toFixed(1)}°</span>
+              </div>
+              <input type="range" id="busRampSlider" min="0" max="50" step="0.2" value="${bus.rampDeg}">
+            </div>
+
+            <div class="btn-grid">
+              <button class="btn btn-amber" id="busAutoTiltBtn">${bus.autoTilting ? 'Pause Lift' : 'Auto-Tilt to Topple'}</button>
+              <button class="btn btn-primary" id="busResetBtn">Reset Rig (0°)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Passenger Loading &amp; CoM Height</span></div>
+            <div class="btn-grid-3">
+              <button class="btn ${bus.preset === 'lower-full' ? 'active' : ''}" data-bus-preset="lower-full">Lower Full</button>
+              <button class="btn ${bus.preset === 'empty' ? 'active' : ''}" data-bus-preset="empty">Empty Bus</button>
+              <button class="btn ${bus.preset === 'upper-full' ? 'active' : ''}" data-bus-preset="upper-full">Upper Full</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>CoM Height above Road (h)</span>
+                <span class="val-readout" id="busHVal">${bus.comHeightM.toFixed(2)} m</span>
+              </div>
+              <input type="range" id="busHSlider" min="1.20" max="2.80" step="0.05" value="${bus.comHeightM}">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>Wheel Track Width (b)</span>
+                <span class="val-readout" id="busBVal">${bus.trackWidthM.toFixed(2)} m</span>
+              </div>
+              <input type="range" id="busBSlider" min="2.00" max="3.00" step="0.05" value="${bus.trackWidthM}">
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Live Wheel Load &amp; Geometry Telemetry</span></div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Critical Angle θc</div>
+                <div class="metric-value" id="busCritVal" style="color:#fbbf24">${critDeg.toFixed(1)}°</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">UK Legal Standard</div>
+                <div class="metric-value" id="busLegalVal" style="color:${critDeg >= 28 ? '#34d399' : '#fb7185'}">${critDeg >= 28 ? 'PASS (≥ 28°)' : 'FAIL (< 28°)'}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Downhill Tyre Load</div>
+                <div class="metric-value" id="busDownLoad" style="color:#34d399">${(nDown / 1000).toFixed(1)} kN</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Uphill Tyre Load</div>
+                <div class="metric-value" id="busUpLoad" style="color:${nUp > 0 ? '#38bdf8' : '#fb7185'}">${(nUp / 1000).toFixed(1)} kN</div>
+              </div>
+            </div>
+            <div class="eq-box">
+              At toppling, uphill wheels lose contact (<em>N<sub>up</sub> = 0</em>) and the line of action of <em>W</em> passes through the downhill tyre pivot:
+              <div class="eq-formula" id="busFormulaVal">tan θc = (b / 2) / h = ${(bus.trackWidthM / 2).toFixed(2)} / ${bus.comHeightM.toFixed(2)}</div>
+            </div>
+          </div>
+        `;
+
+        // Bind Mode 2 events (update telemetry in-place so sliders slide smoothly!)
+        document.getElementById('busRampSlider').addEventListener('input', (e) => {
+          bus.autoTilting = false;
+          bus.rampDeg = parseFloat(e.target.value);
+          updateBusTelemetry();
+        });
+
+        document.getElementById('busAutoTiltBtn').addEventListener('click', () => {
+          if (bus.toppled) {
+            bus.rampDeg = 0;
+            bus.toppled = false;
+            bus.toppleAnimAngle = 0;
+          }
+          bus.autoTilting = !bus.autoTilting;
+          renderSidebar();
+        });
+
+        document.getElementById('busResetBtn').addEventListener('click', () => {
+          bus.autoTilting = false;
+          bus.rampDeg = 0;
+          bus.toppled = false;
+          bus.toppleAnimAngle = 0;
+          renderSidebar();
+        });
+
+        sidebar.querySelectorAll('[data-bus-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.busPreset;
+            bus.preset = p;
+            if (p === 'lower-full') { bus.comHeightM = 1.55; bus.massKg = 14800; }
+            if (p === 'empty')      { bus.comHeightM = 1.85; bus.massKg = 12000; }
+            if (p === 'upper-full') { bus.comHeightM = 2.35; bus.massKg = 14800; }
+            renderSidebar();
+          });
+        });
+
+        document.getElementById('busHSlider').addEventListener('input', (e) => {
+          bus.preset = 'custom';
+          bus.comHeightM = parseFloat(e.target.value);
+          sidebar.querySelectorAll('[data-bus-preset]').forEach(b => b.classList.remove('active'));
+          updateBusTelemetry();
+        });
+
+        document.getElementById('busBSlider').addEventListener('input', (e) => {
+          bus.preset = 'custom';
+          bus.trackWidthM = parseFloat(e.target.value);
+          sidebar.querySelectorAll('[data-bus-preset]').forEach(b => b.classList.remove('active'));
+          updateBusTelemetry();
+        });
+      }
+
+      else if (state.mode === 'practical') {
+        stageHint.textContent = '💡 Add 20g slotted masses to find the toppling tension F at height h, then calculate the block weight W = 2Fh / b.';
+        const p = state.prac;
+        const m = getPracticalMetrics();
+
+        sidebar.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <span>3. Lab Apparatus Controls</span>
+              <button class="btn ${p.mysteryMode ? 'btn-amber' : ''}" id="toggleMysteryBtn" style="padding:3px 8px;font-size:0.72rem;">
+                ${p.mysteryMode ? '🕵️ Mystery Block ON' : '👁️ Guided Mode'}
+              </button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>String Height on Block (h)</span>
+                <span class="val-readout" id="pracHVal">${p.stringHeightCm.toFixed(1)} cm</span>
+              </div>
+              <input type="range" id="pracHSlider" min="5.0" max="20.0" step="0.5" value="${p.stringHeightCm}">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>Slotted Masses (20 g increments)</span>
+                <span class="val-readout">${m.totalHangingMassG} g (${m.pullForceN.toFixed(2)} N)</span>
+              </div>
+              <div class="btn-grid-3">
+                <button class="btn btn-rose" id="remMassBtn">− 20 g</button>
+                <button class="btn" id="zeroMassBtn">Empty (0 g)</button>
+                <button class="btn btn-emerald" id="addMassBtn">+ 20 g</button>
+              </div>
+            </div>
+
+            <label class="toggle-item" style="margin-top:2px;">
+              <span>Sticky Tape Stop at Pivot P (Prevent Sliding)</span>
+              <input type="checkbox" id="chkPreventSlide" ${p.preventSliding ? 'checked' : ''}>
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Moments Analysis (About Pivot P)</span></div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">CW Moment (F × h)</div>
+                <div class="metric-value" id="pracCwVal" style="color:#38bdf8">${m.cwMoment.toFixed(3)} N·m</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">ACW Moment (W × b/2)</div>
+                <div class="metric-value" id="pracAcwVal" style="color:#fbbf24">${p.mysteryMode ? 'Hidden' : m.acwMoment.toFixed(3) + ' N·m'}</div>
+              </div>
+            </div>
+            <div class="eq-box">
+              Block dimensions: <strong>20.0 cm × 8.0 cm × 8.0 cm</strong> (<em>b/2 = 4.0 cm</em>).
+              <div class="eq-formula">F · h = W · (b / 2) &nbsp;⇒&nbsp; W = 2 F h / b</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span>Results Table &amp; Weight Challenge</span>
+              <button class="btn btn-primary" id="recordTrialBtn" style="padding:3px 9px;font-size:0.74rem;">+ Record Trial</button>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr>
+                    <th>h (cm)</th>
+                    <th>1/h (m⁻¹)</th>
+                    <th>m (g)</th>
+                    <th>F (N)</th>
+                    <th>Est. W (N)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${p.trials.length === 0 ? `
+                    <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:10px;">Topple the block and click "+ Record Trial"</td></tr>
+                  ` : p.trials.map(t => `
+                    <tr>
+                      <td>${t.hCm.toFixed(1)}</td>
+                      <td>${(100 / t.hCm).toFixed(1)}</td>
+                      <td>${t.massG}</td>
+                      <td>${t.forceN.toFixed(2)}</td>
+                      <td style="color:#34d399">${t.estW.toFixed(2)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="control-group" style="margin-top:4px;">
+              <div class="control-label-row">
+                <span>Check Your Calculated Block Weight (N):</span>
+                ${p.mysteryMode ? `<button class="btn" id="newMysteryBlockBtn" style="padding:2px 7px;font-size:0.7rem;">New Block</button>` : ''}
+              </div>
+              <div class="input-row">
+                <input type="number" step="0.01" class="num-input" id="studentGuessInput" placeholder="e.g. 3.34" value="${p.studentGuessG}">
+                <button class="btn btn-emerald" id="checkGuessBtn">Check W</button>
+              </div>
+              <div class="feedback-banner ${p.guessFeedback ? 'show ' + (p.guessFeedback.ok ? 'feedback-ok' : 'feedback-err') : ''}" id="guessFeedbackBox">
+                ${p.guessFeedback ? p.guessFeedback.msg : ''}
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Bind Mode 3 events
+        document.getElementById('toggleMysteryBtn').addEventListener('click', () => {
+          p.mysteryMode = !p.mysteryMode;
+          p.guessFeedback = null;
+          if (p.mysteryMode) {
+            // Randomize mystery block mass between 240g and 480g
+            p.trueBlockMassG = Math.round((240 + Math.random() * 240) / 10) * 10;
+            p.trials = [];
+            p.slottedMassesCount = 0;
+            p.blockAngle = 0;
+          }
+          renderSidebar();
+        });
+
+        document.getElementById('pracHSlider').addEventListener('input', (e) => {
+          p.stringHeightCm = parseFloat(e.target.value);
+          updatePracticalTelemetry();
+        });
+
+        document.getElementById('addMassBtn').addEventListener('click', () => {
+          if (p.slottedMassesCount < 18) p.slottedMassesCount++;
+          renderSidebar();
+        });
+
+        document.getElementById('remMassBtn').addEventListener('click', () => {
+          if (p.slottedMassesCount > 0) p.slottedMassesCount--;
+          renderSidebar();
+        });
+
+        document.getElementById('zeroMassBtn').addEventListener('click', () => {
+          p.slottedMassesCount = 0;
+          p.blockAngle = 0;
+          p.blockOmega = 0;
+          p.slideOffsetCm = 0;
+          renderSidebar();
+        });
+
+        document.getElementById('chkPreventSlide').addEventListener('change', (e) => {
+          p.preventSliding = e.target.checked;
+          if (p.preventSliding) p.slideOffsetCm = 0;
+          renderSidebar();
+        });
+
+        document.getElementById('recordTrialBtn').addEventListener('click', () => {
+          const cur = getPracticalMetrics();
+          const estW = (2 * cur.pullForceN * p.stringHeightCm) / p.blockWidthCm;
+          p.trials.push({
+            hCm: p.stringHeightCm,
+            massG: cur.totalHangingMassG,
+            forceN: cur.pullForceN,
+            estW
+          });
+          renderSidebar();
+        });
+
+        const newBlockBtn = document.getElementById('newMysteryBlockBtn');
+        if (newBlockBtn) {
+          newBlockBtn.addEventListener('click', () => {
+            p.trueBlockMassG = Math.round((240 + Math.random() * 240) / 10) * 10;
+            p.trials = [];
+            p.slottedMassesCount = 0;
+            p.blockAngle = 0;
+            p.guessFeedback = null;
+            renderSidebar();
+          });
+        }
+
+        document.getElementById('checkGuessBtn').addEventListener('click', () => {
+          const val = parseFloat(document.getElementById('studentGuessInput').value);
+          p.studentGuessG = document.getElementById('studentGuessInput').value;
+          const trueW = (p.trueBlockMassG / 1000) * G;
+          if (isNaN(val) || val <= 0) {
+            p.guessFeedback = { ok: false, msg: 'Enter a valid positive weight in Newtons (N).' };
+          } else {
+            const pctErr = (Math.abs(val - trueW) / trueW) * 100;
+            if (pctErr <= 8.0) {
+              p.guessFeedback = {
+                ok: true,
+                msg: `Spot on! Your value (${val.toFixed(2)} N) is within ${pctErr.toFixed(1)}% of the true weight W = ${trueW.toFixed(2)} N (m = ${p.trueBlockMassG} g).`
+              };
+            } else {
+              p.guessFeedback = {
+                ok: false,
+                msg: `Not quite (${pctErr.toFixed(1)}% error). Find the minimum F that just topples the block at height h, then compute W = (2 × F × h) / 8.0 cm.`
+              };
+            }
+          }
+          renderSidebar();
+        });
+      }
+
+      else if (state.mode === 'proof') {
+        stageHint.textContent = '💡 Drag the block on the canvas or adjust b, h, and θ to explore the exact A-Level trigonometric proof.';
+        const pr = state.proof;
+        const critDeg = (Math.atan((pr.bCm / 2) / pr.hCm) * 180) / Math.PI;
+
+        sidebar.innerHTML = `
+          <div class="card">
+            <div class="card-header"><span>4. Proof Topic Selector</span></div>
+            <div class="btn-grid">
+              <button class="btn ${pr.proofType === 'tilting' ? 'active' : ''}" data-proof-type="tilting">
+                Critical Angle (tan θc)
+              </button>
+              <button class="btn ${pr.proofType === 'moments' ? 'active' : ''}" data-proof-type="moments">
+                Toppling Force (F·h)
+              </button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>Base Width (b)</span>
+                <span class="val-readout" id="proofBVal">${pr.bCm.toFixed(1)} cm</span>
+              </div>
+              <input type="range" id="proofBSlider" min="6.0" max="18.0" step="0.5" value="${pr.bCm}">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>${pr.proofType === 'tilting' ? 'CoM Height (h)' : 'String Pull Height (h)'}</span>
+                <span class="val-readout" id="proofHVal">${pr.hCm.toFixed(1)} cm</span>
+              </div>
+              <input type="range" id="proofHSlider" min="8.0" max="24.0" step="0.5" value="${pr.hCm}">
+            </div>
+
+            ${pr.proofType === 'tilting' ? `
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Tilt Angle (θ)</span>
+                  <span class="val-readout" id="proofThetaVal">${pr.thetaDeg.toFixed(1)}°</span>
+                </div>
+                <input type="range" id="proofThetaSlider" min="0" max="55" step="0.2" value="${pr.thetaDeg}">
+              </div>
+              <button class="btn btn-amber" id="snapCritBtn">Snap to Critical Angle (θc = ${critDeg.toFixed(1)}°)</button>
+            ` : ''}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Step-by-Step Mathematical Derivation</span></div>
+            ${pr.proofType === 'tilting' ? `
+              <div class="proof-step ${pr.activeStep === 1 ? 'active' : ''}" data-step="1">
+                <div class="proof-step-title">Step 1: Condition for Verge of Toppling</div>
+                <div class="proof-step-body">Tilt the uniform solid until the vertical line of action of weight <em>W</em> passes directly through the pivot corner <em>P</em>.</div>
+              </div>
+              <div class="proof-step ${pr.activeStep === 2 ? 'active' : ''}" data-step="2">
+                <div class="proof-step-title">Step 2: Identify the Right-Angled Triangle</div>
+                <div class="proof-step-body">Connect pivot <em>P</em>, base midpoint <em>M</em>, and CoM <em>G</em>. Since the CoM lies on the perpendicular bisector, ∠PMG = 90°, opposite side = <em>b/2</em>, adjacent side = <em>h</em>.</div>
+              </div>
+              <div class="proof-step ${pr.activeStep === 3 ? 'active' : ''}" data-step="3">
+                <div class="proof-step-title">Step 3: Alternate / Complementary Angle Geometry</div>
+                <div class="proof-step-body">The vertical plumb line <em>GP</em> meets the normal <em>GM</em> at angle <em>θ<sub>c</sub></em> (equal to the base tilt angle <em>θ<sub>c</sub></em>).</div>
+              </div>
+              <div class="proof-step ${pr.activeStep === 4 ? 'active' : ''}" data-step="4">
+                <div class="proof-step-title">Step 4: Apply Trigonometry</div>
+                <div class="proof-step-body">
+                  <div class="eq-formula">tan θc = Opposite / Adjacent = (b / 2) / h = b / 2h</div>
+                  Thus <strong>θc = arctan(b / 2h) = <span id="proofStep4Result">${critDeg.toFixed(1)}°</span></strong>.
+                </div>
+              </div>
+            ` : `
+              <div class="proof-step active">
+                <div class="proof-step-title">Principle of Moments at Verge of Toppling</div>
+                <div class="proof-step-body">
+                  Taking moments about the bottom-right pivot edge <em>P</em>:<br>
+                  • Clockwise (toppling) moment = <em>F × h</em><br>
+                  • Anticlockwise (restoring) moment = <em>W × (b / 2)</em><br>
+                  At the point of toppling (normal reaction at opposite edge → 0):
+                  <div class="eq-formula">F · h = W · (b / 2) &nbsp;⇒&nbsp; F = (W · b) / (2h)</div>
+                  Notice that <strong>F ∝ 1 / h</strong>: pulling higher up requires a smaller horizontal force to topple the block.
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+
+        // Bind Mode 4 events (update telemetry in-place so sliders slide smoothly!)
+        sidebar.querySelectorAll('[data-proof-type]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pr.proofType = btn.dataset.proofType;
+            renderSidebar();
+          });
+        });
+
+        document.getElementById('proofBSlider').addEventListener('input', (e) => {
+          pr.bCm = parseFloat(e.target.value);
+          updateProofTelemetry();
+        });
+
+        document.getElementById('proofHSlider').addEventListener('input', (e) => {
+          pr.hCm = parseFloat(e.target.value);
+          updateProofTelemetry();
+        });
+
+        const thetaSl = document.getElementById('proofThetaSlider');
+        if (thetaSl) {
+          thetaSl.addEventListener('input', (e) => {
+            pr.thetaDeg = parseFloat(e.target.value);
+            updateProofTelemetry();
+          });
+        }
+
+        const snapBtn = document.getElementById('snapCritBtn');
+        if (snapBtn) {
+          snapBtn.addEventListener('click', () => {
+            pr.thetaDeg = parseFloat(critDeg.toFixed(1));
+            pr.activeStep = 4;
+            renderSidebar();
+          });
+        }
+
+        sidebar.querySelectorAll('[data-step]').forEach(card => {
+          card.addEventListener('click', () => {
+            pr.activeStep = parseInt(card.dataset.step, 10);
+            renderSidebar();
+          });
+        });
+      }
+    }
+
+    // ============================================================================
+    // TOP NAVIGATION TAB SWITCHING
+    // ============================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        state.mode = btn.dataset.mode;
+        state.isDragging = false;
+        renderSidebar();
+      });
+    });
+
+    // ============================================================================
+    // MAIN 60FPS ANIMATION LOOP
+    // ============================================================================
+    function frameLoop(timestamp) {
+      if (!state.lastTime) state.lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+      state.lastTime = timestamp;
+
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      if (state.mode === 'equilibrium') {
+        updateEquilibriumPhysics(dt);
+        renderEquilibrium();
+      } else if (state.mode === 'bus') {
+        updateBusPhysics(dt);
+        renderBusTilt();
+      } else if (state.mode === 'practical') {
+        updatePracticalPhysics(dt);
+        renderPracticalLab();
+      } else if (state.mode === 'proof') {
+        renderMathematicalProof();
+      }
+
+      requestAnimationFrame(frameLoop);
+    }
+
+    // Initialize simulation on window load
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      renderSidebar();
+      requestAnimationFrame(frameLoop);
+    });
+  </script>
+</body>
+</html>

@@ -14,6 +14,13 @@
     "file": "sims/balanced_forces_lab.html"
   },
   {
+    "id": "stability-toppling",
+    "topic": "Mechanics",
+    "title": "Stability, Centre of Mass & Toppling",
+    "description": "Explore stable, unstable, and neutral equilibrium, double-decker bus tilt testing, a block toppling moments lab, and the tan θc = b / 2h mathematical proof.",
+    "file": "sims/stability_and_toppling_lab.html"
+  },
+  {
     "id": "shm-circular-motion",
     "topic": "Mechanics & Oscillations",
     "title": "SHM & Circular Motion",
