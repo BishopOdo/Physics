@@ -1121,7 +1121,7 @@
       // Stop rotation when flat side hits the bench
       let maxFall = Math.PI / 2;
       if (spec.type === 'cone-up') {
-        maxFall = Math.atan2(spec.H, spec.b / 2);
+        maxFall = Math.PI - Math.atan2(spec.H, spec.b / 2);
       } else if (spec.type === 'cone-down') {
         maxFall = Math.atan2(spec.H, 0.18 / 2);
       }
@@ -2278,7 +2278,7 @@
         } else {
           const spec = EQ_SHAPES[state.eq.shape];
           let maxTilt = 1.45;
-          if (spec.type === 'cone-up') maxTilt = Math.atan2(spec.H, spec.b / 2);
+          if (spec.type === 'cone-up') maxTilt = Math.PI - Math.atan2(spec.H, spec.b / 2);
           else if (spec.type === 'cone-down') maxTilt = Math.atan2(spec.H, 0.18 / 2);
           const newTheta = state.dragStartAngle + dx * 0.0065;
           state.eq.theta = Math.max(-maxTilt, Math.min(maxTilt, newTheta));
