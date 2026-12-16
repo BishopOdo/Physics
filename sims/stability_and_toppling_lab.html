@@ -961,25 +961,103 @@
       ctx.restore();
     }
 
+    // Deferred label queue with automatic overlap avoidance
+    let deferredLabels = [];
+
     function drawLabelPill(text, x, y, bg = 'rgba(15, 23, 42, 0.88)', fg = '#f8fafc', border = '#334155') {
       ctx.save();
       ctx.font = '600 12px sans-serif';
       const padX = 8;
       const w = ctx.measureText(text).width + padX * 2;
       const h = 22;
-      ctx.fillStyle = bg;
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - h / 2, w, h, 5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = fg;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, x, y + 0.5);
       ctx.restore();
+
+      const rx = Math.max(6, Math.min(canvasWidth - w - 6, x - w / 2));
+      const ry = Math.max(6, Math.min(canvasHeight - h - 6, y - h / 2));
+
+      deferredLabels.push({
+        text,
+        anchorX: x,
+        anchorY: y,
+        origRx: rx,
+        origRy: ry,
+        rx,
+        ry,
+        w,
+        h,
+        bg,
+        fg,
+        border
+      });
+    }
+
+    function flushLabels() {
+      const margin = 6;
+      const pad = 6;
+      for (let iter = 0; iter < 16; iter++) {
+        let moved = false;
+        for (let i = 0; i < deferredLabels.length; i++) {
+          const a = deferredLabels[i];
+          for (let j = i + 1; j < deferredLabels.length; j++) {
+            const b = deferredLabels[j];
+            const dx = (b.rx + b.w / 2) - (a.rx + a.w / 2);
+            const dy = (b.ry + b.h / 2) - (a.ry + a.h / 2);
+            const ox = (a.w + b.w) / 2 + pad - Math.abs(dx);
+            const oy = (a.h + b.h) / 2 + pad - Math.abs(dy);
+            if (ox > 0 && oy > 0) {
+              moved = true;
+              if (oy <= ox * 1.25) {
+                const pushY = (oy / 2 + 0.5) * (dy >= 0 ? 1 : -1);
+                a.ry -= pushY;
+                b.ry += pushY;
+              } else {
+                const pushX = (ox / 2 + 0.5) * (dx >= 0 ? 1 : -1);
+                a.rx -= pushX;
+                b.rx += pushX;
+              }
+              a.rx = Math.max(margin, Math.min(canvasWidth - a.w - margin, a.rx));
+              a.ry = Math.max(margin, Math.min(canvasHeight - a.h - margin, a.ry));
+              b.rx = Math.max(margin, Math.min(canvasWidth - b.w - margin, b.rx));
+              b.ry = Math.max(margin, Math.min(canvasHeight - b.h - margin, b.ry));
+            }
+          }
+        }
+        if (!moved) break;
+      }
+
+      for (let i = 0; i < deferredLabels.length; i++) {
+        const l = deferredLabels[i];
+        if (Math.hypot(l.rx - l.origRx, l.ry - l.origRy) > 14) {
+          const cx = Math.max(l.rx, Math.min(l.rx + l.w, l.anchorX));
+          const cy = Math.max(l.ry, Math.min(l.ry + l.h, l.anchorY));
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(l.anchorX, l.anchorY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.font = '600 12px sans-serif';
+        ctx.fillStyle = l.bg;
+        ctx.strokeStyle = l.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(l.rx, l.ry, l.w, l.h, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = l.fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(l.text, l.rx + l.w / 2, l.ry + l.h / 2 + 0.5);
+        ctx.restore();
+      }
+      deferredLabels.length = 0;
     }
 
     // ============================================================================
@@ -1040,8 +1118,13 @@
         }
       }
 
-      // Stop rotation when object hits the bench on its side (~90 deg)
-      const maxFall = spec.type === 'cone-down' ? 1.85 : Math.PI / 2;
+      // Stop rotation when flat side hits the bench
+      let maxFall = Math.PI / 2;
+      if (spec.type === 'cone-up') {
+        maxFall = Math.atan2(spec.H, spec.b / 2);
+      } else if (spec.type === 'cone-down') {
+        maxFall = Math.atan2(spec.H, 0.18 / 2);
+      }
       if (Math.abs(eq.theta) >= maxFall) {
         eq.theta = sign * maxFall;
         eq.omega = 0;
@@ -1350,11 +1433,15 @@
         telemetryDirty = true;
       }
 
+      const thetaRad = (bus.rampDeg * Math.PI) / 180;
+      // Stop bus when its side lies flat on the ground (never plunging underground)
+      const maxTopple = Math.max(0, Math.PI / 2 - thetaRad - 0.03);
+
       if (bus.rampDeg > critDeg) {
         if (!bus.toppled) telemetryDirty = true;
         bus.toppled = true;
         bus.autoTilting = false;
-        bus.toppleAnimAngle = Math.min(Math.PI * 0.46, bus.toppleAnimAngle + 1.9 * dt);
+        bus.toppleAnimAngle = Math.min(maxTopple, bus.toppleAnimAngle + 1.9 * dt);
       } else {
         if (bus.toppled) telemetryDirty = true;
         bus.toppled = false;
@@ -2186,9 +2273,15 @@
         if (state.eq.shape === 'sphere') {
           state.eq.rollX = Math.max(-240, Math.min(240, state.dragStartAngle + dx));
           state.eq.rollV = dx * 0.5;
+          const rPx = (EQ_SHAPES.sphere.H / 2) * Math.min(canvasWidth, canvasHeight) * 1.45;
+          state.eq.theta = state.eq.rollX / Math.max(20, rPx);
         } else {
+          const spec = EQ_SHAPES[state.eq.shape];
+          let maxTilt = 1.45;
+          if (spec.type === 'cone-up') maxTilt = Math.atan2(spec.H, spec.b / 2);
+          else if (spec.type === 'cone-down') maxTilt = Math.atan2(spec.H, 0.18 / 2);
           const newTheta = state.dragStartAngle + dx * 0.0065;
-          state.eq.theta = Math.max(-1.45, Math.min(1.45, newTheta));
+          state.eq.theta = Math.max(-maxTilt, Math.min(maxTilt, newTheta));
           state.eq.toppled = false;
         }
       } else if (state.mode === 'proof' && state.proof.proofType === 'tilting') {
@@ -2793,6 +2886,7 @@
       const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
       state.lastTime = timestamp;
 
+      deferredLabels.length = 0;
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
       if (state.mode === 'equilibrium') {
@@ -2808,6 +2902,7 @@
         renderMathematicalProof();
       }
 
+      flushLabels();
       requestAnimationFrame(frameLoop);
     }
 
